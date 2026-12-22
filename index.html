@@ -218,6 +218,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CanRegenerate</code></td><td class="ty">Boolean</td><td>Health regenerates</td><td>on</td><td>off</td></tr>
     <tr><td><code>RegenDelay</code>, <code>RegenRate</code></td><td class="ty">Float</td><td>Seconds without damage before regeneration starts; points per second</td><td class="n">4, 25</td><td class="n">4, 25</td></tr>
     <tr><td><code>WeaponRow</code></td><td class="ty">Name</td><td>Row name in <code>DT_Weapons</code></td><td>Revolver</td><td>TwinPistols</td></tr>
+    <tr><td><code>SpareWeaponRows</code></td><td class="ty">Name array</td><td>Other <code>DT_Weapons</code> rows the unit carries. Switching goes through <code>WeaponRow</code>, then these in order.</td><td>SuppressedPistol, Baton</td><td>none</td></tr>
     <tr><td><code>AimHoldAfterFire</code></td><td class="ty">Float</td><td>Seconds the aim pose is held after a shot</td><td class="n">1.5</td><td class="n">0</td></tr>
     <tr><td><code>HasDamageNumbers</code></td><td class="ty">Boolean</td><td>Floating numbers for damage this unit deals</td><td>on</td><td>off</td></tr>
     <tr><td><code>WeakPointBones</code></td><td class="ty">Name array</td><td>Bone of each weak point. The four weak point arrays have the same length; entry N of each describes one weak point.</td><td>head</td><td>head</td></tr>
@@ -260,7 +261,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <div class="bar" style="width:50%;margin-left:33.33%"></div>
     <div class="g3">
       <div class="col s2"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseRangeWeapon</div><div class="comp">AmmoComp : AC_WeaponAmmo</div></div><div class="stem"></div></div>
-      <div class="col"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseMeleeWeapon</div><div class="comp">MeleeAttack : AC_MeleeAttack</div></div></div>
+      <div class="col"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseMeleeWeapon</div><div class="comp">MeleeAttack : AC_MeleeAttack</div></div><div class="stem"></div><div class="box leaf"><div class="nm">BP_Weapon_Baton</div></div></div>
     </div>
     <div class="bar" style="width:33.33%;margin-left:16.67%"></div>
     <div class="g3">
@@ -311,9 +312,18 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><b>Give it to a unit.</b> In <code>DT_Characters</code>, set that unit's <code>WeaponRow</code> to the new row name. The character loads the class from the weapon row when it spawns.</li>
     <li><b>Test.</b> Play in <code>L_TestGym</code>. Check the held mesh shows, the HUD counter matches <code>MagSize</code>, a hit deals the expected damage, and reload refills.</li>
   </ol>
-  <div class="tip"><code>TestLauncher</code> (row) and <code>BP_Weapon_TestLauncher</code> (class) are a projectile example. To try it, set the Player row's <code>WeaponRow</code> to <code>TestLauncher</code>.</div>
+  <div class="tip"><code>TestLauncher</code> (row) and <code>BP_Weapon_TestLauncher</code> (class) are a projectile example; <code>Baton</code> (row) and <code>BP_Weapon_Baton</code> (class) are a melee example. To try a row, set the Player row's <code>WeaponRow</code> to it or add it to <code>SpareWeaponRows</code>.</div>
+  <h3>Carrying more than one weapon</h3>
+  <p>List the extra weapons in the unit's <code>SpareWeaponRows</code> in <code>DT_Characters</code>. The character starts with <code>WeaponRow</code> in hand. <code>IA_SwitchWeapon</code> sends the <code>SwitchWeapon</code> message, and <code>BP_BaseCombatCharacter</code> moves to the next weapon in the list and wraps back to the first. The Player row carries <code>Revolver</code>, <code>SuppressedPistol</code> and <code>Baton</code>.</p>
+  <ul>
+    <li>Each carried weapon is its own actor and keeps its own ammunition while it is put away.</li>
+    <li>A weapon that is reloading cannot be switched away from.</li>
+    <li>The hand shows the current weapon's <code>HeldMesh</code>. A row with no <code>HeldMesh</code> shows an empty hand.</li>
+    <li>The HUD hides the ammo counter for a weapon with no magazine and shows the weapon's <code>DisplayName</code> for a moment after a switch.</li>
+    <li><code>Baton</code> has empty <code>HeldMesh</code>, <code>FireAnim</code> and <code>ImpactFX</code> slots: fill them on the row.</li>
+  </ul>
   <h3>Suppressed weapons</h3>
-  <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. To equip it, set the Player row's <code>WeaponRow</code> in <code>DT_Characters</code> to <code>SuppressedPistol</code>. An enemy inside the noise range still runs to investigate the shot.</p>
+  <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
   <h3>A new kind of weapon</h3>
   <p>Add a new abstract child of <code>BP_BaseRangeWeapon</code> if it uses ammunition (for example a beam), or of <code>BP_BaseWeapon</code> if it does not. Give it its own attack component, override <code>ExecuteAttack</code> to call that component, and bind the component's hit event to the weapon's <code>OnDamageDealt</code> and <code>OnHitConfirmed</code>. <code>BP_BaseHitScanWeapon</code> shows the pattern: one override and one handler.</p>
 </section>
@@ -336,6 +346,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>GetDamageMultiplier(TraceStart, TraceEnd)</code></td><td>Weak-point multiplier for a shot along that line</td></tr>
     <tr><td><code>IsDead</code>, <code>IsInCover</code>, <code>CanAttack</code></td><td>State queries</td></tr>
     <tr><td><code>GetWeapon</code>, <code>SetAiming</code></td><td>Weapon access and aim pose</td></tr>
+    <tr><td><code>SwitchWeapon</code> → <code>HasSwitched</code></td><td>Change to the next carried weapon. <code>GetWeapon</code> returns the new one afterwards.</td></tr>
     <tr><td><code>SetReady(Level)</code></td><td>Weapon posture: 0 lowered, 1 half raised, 2 raised</td></tr>
     <tr><td><code>Bark(Line, Duration)</code></td><td>Show a short line above the character</td></tr>
     <tr><td><code>CallOut</code></td><td>Play the call-out animation and sound while an enemy alerts its squad</td></tr>
@@ -414,6 +425,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>IsNoiseUrgent</code></td><td class="ty">Boolean</td><td>The place to investigate should be reached at a run (gunshot, call-out, alarm). False for loud steps and distractions.</td><td>Run or walk speed in Investigate</td></tr>
     <tr><td><code>HasFoundBody</code></td><td class="ty">Boolean</td><td>A dead squad mate has been seen (<code>FindBody</code>).</td><td>The InvestigateBody state</td></tr>
     <tr><td><code>IsCheckingAlly</code></td><td class="ty">Boolean</td><td>Sent by the director to check on a silent squad mate.</td><td>The CheckOnAlly state</td></tr>
+    <tr><td><code>IsCautious</code></td><td class="ty">Boolean</td><td>The squad has been disturbed (<code>BecomeCautious</code>). Stays true until the level reloads.</td><td>Faster detection, wider view, weapon kept raised</td></tr>
     <tr><td><code>HasPatrol</code></td><td class="ty">Boolean</td><td>A <code>BP_PatrolPath</code> is assigned.</td><td>Patrol instead of Idle</td></tr>
     <tr><td><code>IsReturningToPost</code></td><td class="ty">Boolean</td><td>The enemy left its post or route and has not walked back yet.</td><td>The ReturnToPost state</td></tr>
   </table></div>
@@ -434,7 +446,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
     <tr><td><code>Awareness</code></td><td class="ty">Float</td><td>0 to 100, how sure the enemy is that it sees a hostile</td></tr>
-    <tr><td><code>AlertLevel</code></td><td class="ty">EN_AlertLevel</td><td>Unaware, Suspicious, Investigating or Combat</td></tr>
+    <tr><td><code>AlertLevel</code></td><td class="ty">EN_AlertLevel</td><td>Unaware, Suspicious, Investigating, Combat, Searching or Cautious</td></tr>
     <tr><td><code>Target</code></td><td class="ty">Actor</td><td>The hostile being fought</td></tr>
     <tr><td><code>LastKnownLocation</code></td><td class="ty">Vector</td><td>Where the target was last seen</td></tr>
     <tr><td><code>SuspectLocation</code>, <code>NoiseLocation</code></td><td class="ty">Vector</td><td>Where a suspicious enemy looks; where an investigating enemy goes</td></tr>
@@ -462,10 +474,10 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;PeekAndShoot</td><td><code>STT_PeekAndFire</code></td><td>With a token: leans out, aims, fires a burst, returns</td><td>Burst finishes</td></tr>
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Hunker</td><td><code>STT_Hunker</code></td><td>Stays down: no token, or suppressed</td><td>Timer finishes</td></tr>
     <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open</td><td>Burst finishes</td></tr>
-    <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: checks points around the last known location (<code>EQS_SearchPoints</code>)</td><td>Target seen → Combat. Search ends → back to unaware.</td></tr>
+    <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: goes to the last known location, then every 4 s moves to a new point, alternating cover slots within <code>SearchSlotRadius</code> and points from <code>EQS_SearchPoints</code>. The director gives each point to one enemy only. Lasts <code>SearchTime</code> (25 s).</td><td>Target seen → Combat. Search ends → ReturnToPost, Cautious.</td></tr>
     <tr><td><span class="st">InvestigateBody</span></td><td><code>STT_InvestigateBody</code></td><td>Has seen a dead squad mate: says "Man down!", runs to the body, crouches over it for 2 s, then raises the alarm</td><td>Alarm raised → Investigate (looks around). Gains a target → Combat.</td></tr>
     <tr><td><span class="st">Investigate</span></td><td><code>STT_Investigate</code></td><td>Goes to a noise, or to where a hostile was seen once awareness passes the investigate level, weapon raised. Runs for a gunshot or a squad call-out, walks otherwise. On arrival it turns to face three points around the spot, 1.5 s each (<code>EQS_InvestigatePoints</code>).</td><td>Awareness fills → Combat. Look-around done, or 20 s passed → ReturnToPost.</td></tr>
-    <tr><td><span class="st">CheckOnAlly</span></td><td><code>STT_CheckOnAlly</code></td><td><b>Off by default.</b> Sent by the director's radio check: walks to where a missing squad mate died</td><td>Sees the body → InvestigateBody. Arrives and finds nothing, or cannot get there → ReturnToPost.</td></tr>
+    <tr><td><span class="st">CheckOnAlly</span></td><td><code>STT_CheckOnAlly</code></td><td><b>Off by default.</b> Sent by the director's radio check: walks to where a missing squad mate died</td><td>Sees the body → InvestigateBody. Arrives and finds nothing, or cannot get there → ReturnToPost, Cautious.</td></tr>
     <tr><td><span class="st">Suspicious</span></td><td><code>STT_Suspicious</code></td><td>Stops, turns to where it glimpsed or heard something, half-raises its weapon and stares</td><td>Awareness reaches the investigate level, or a loud step was heard 1.2 s ago → Investigate. Awareness at 0 for 2 s (and 3 s after a noise) → ReturnToPost.</td></tr>
     <tr><td><span class="st">ReturnToPost</span></td><td><code>STT_ReturnToPost</code></td><td>Walks back to the nearest patrol point, or to where it was placed and turns to its original facing</td><td>Arrives → Patrol or Idle. Interrupted by anything above it.</td></tr>
     <tr><td><span class="st">Patrol</span></td><td><code>STT_Patrol</code></td><td>Walks its patrol path</td><td>Combat, a noise, a call-out, or becoming suspicious</td></tr>
@@ -508,8 +520,20 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Suspicious</td><td>Half raised (<code>ReadyAnim</code> on the weapon row)</td><td>"What was that?"</td></tr>
     <tr><td>Investigating</td><td>Raised (<code>AimAnim</code>)</td><td>"I'll check it out."</td></tr>
     <tr><td>Combat</td><td>Raised when firing</td><td>"Contact!"</td></tr>
+    <tr><td>Cautious</td><td>Raised</td><td>none</td></tr>
   </table></div>
   <p>The four lines, how long they show (<code>BarkDuration</code>, 2.5 s) and how long a suspicious enemy waits at zero awareness before relaxing (<code>UnawareDelay</code>, 2 s) are columns in <code>DT_Stealth</code>. Barks are text only (<code>BP_Bark</code>). A weapon row with no <code>ReadyAnim</code> simply skips the half-raised pose. Characters receive posture and barks through two <code>BPI_Combatant</code> messages, <code>SetReady(Level)</code> and <code>Bark(Line, Duration)</code>.</p>
+  <h3>Cautious</h3>
+  <p>An enemy that reaches Investigating, Combat or Searching makes its whole squad Cautious: the brain calls <code>RaiseCaution</code> on the director, which calls <code>BecomeCautious</code> on every member. A Cautious enemy goes back to its post or patrol, but with its weapon raised, a faster awareness rise and a wider view. <code>IsCautious</code> stays on until the level reloads, so a checkpoint restart clears it. While calm, <code>AlertLevel</code> reads Cautious instead of Unaware.</p>
+  <div class="tw"><table>
+    <tr><th><code>DT_Stealth</code> column</th><th>Type</th><th>Effect</th><th>Default</th></tr>
+    <tr><td><code>CautiousRateFactor</code></td><td class="ty">Float</td><td>Multiplies <code>BaseRate</code> for a Cautious enemy</td><td class="n">×1.5</td></tr>
+    <tr><td><code>CautiousSightHalfAngle</code></td><td class="ty">Float</td><td>Replaces <code>SightHalfAngle</code> for a Cautious enemy</td><td class="n">85°</td></tr>
+    <tr><td><code>SearchTime</code></td><td class="ty">Float</td><td>How long an enemy searches after losing its target</td><td class="n">25 s</td></tr>
+    <tr><td><code>SearchSlotRadius</code></td><td class="ty">Float</td><td>Cover slots this close to the last known location are searched</td><td class="n">1200 cm</td></tr>
+    <tr><td><code>SearchPointSpacing</code></td><td class="ty">Float</td><td>Two enemies never search points closer together than this</td><td class="n">300 cm</td></tr>
+  </table></div>
+  <p>The sight sense on <code>BP_BaseEnemyController</code> is 90° to each side. Keep <code>SightHalfAngle</code> and <code>CautiousSightHalfAngle</code> at or below that, or widen the sense too.</p>
 </section>
 
 <section id="noise">
@@ -572,7 +596,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">1500 cm</td></tr>
     <tr><td><code>DistractionThrowSpeed</code></td><td class="ty">Float</td><td>Launch speed; higher throws further</td><td class="n">1400 cm/s</td></tr>
   </table></div>
-  <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>OnDistractionChanged(Count)</code> fires after each throw and <code>WBP_HUD</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
+  <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>RefillDistractions</code> sets it back to <code>DistractionCarry</code>; <code>BP_PlayerController</code> calls it when a checkpoint is reached. <code>OnDistractionChanged(Count)</code> fires after each throw and each refill, and <code>WBP_HUD</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
 </section>
 
 <section id="bodies">
@@ -583,7 +607,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="flow"><span>Body seen: <code>FindBody</code>, "Man down!"</span><i>→</i><span>InvestigateBody: run to it</span><i>→</i><span>Crouch for <code>BodyCheckTime</code></span><i>→</i><span><code>RaiseAlarm</code> on the director</span><i>→</i><span>Squad within 25 m runs over; the rest turn and watch</span></div>
   <p>The alarm is only raised when the crouch finishes. <b>Kill the finder first and nobody is told</b>; his body becomes a second unfound body. After the alarm the squad looks around and, finding nothing, returns to post.</p>
   <h3>CheckOnAlly (off by default)</h3>
-  <p>With this on, the director runs a radio check every <code>RadioCheckInterval</code> seconds. For each unfound body it sends the nearest free enemy, who says "Report in. ...Going to check." and walks to where that squad mate died. Seeing the body on the way starts InvestigateBody. If he cannot find a path he gives up after a few seconds and the next check sends someone else; the same enemy is not asked again for 60 s.</p>
+  <p>With this on, the director runs a radio check every <code>RadioCheckInterval</code> seconds. For each unfound body it sends the nearest free enemy, who says "Report in. ...Going to check." and walks to where that squad mate died. Seeing the body on the way starts InvestigateBody. A check that ends without finding the body makes the squad Cautious. If he cannot find a path he gives up after a few seconds and the next check sends someone else; the same enemy is not asked again for 60 s.</p>
   <div class="tip"><b>To turn it on:</b> select the <code>BP_SquadDirector</code> in the level and tick <code>IsCheckOnAllyEnabled</code>. To make it the default for every level, tick it in the Blueprint's Class Defaults instead. With it off, a body is only discovered by an enemy who sees it.</div>
   <div class="tw"><table>
     <tr><th>Setting</th><th>Where</th><th>Effect</th><th>Default</th></tr>
@@ -605,6 +629,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><b>Flanking.</b> One enemy at a time may flank. <code>RequestFlank</code>, <code>ReleaseFlank</code>.</li>
     <li><b>Call-out.</b> An enemy that enters combat with a target spends <code>CallOutTime</code> (1.5 s) calling out: it barks <code>BarkCallOut</code> ("Over here!") and plays the call-out slots. Only when that finishes does the brain call <code>CompleteCallOut</code> on the director. Squad mates within <code>CallOutCombatRange</code> (25 m) of the caller get the target and join the fight; those further away run to the caller's position to investigate. <b>If the caller dies during the 1.5 s, nobody is told.</b></li>
     <li><b>Suspicion is barely shared.</b> When an unaware enemy becomes suspicious or starts investigating, <code>ShareSuspicion</code> makes the single nearest unaware squad mate within <code>ShareSuspicionRange</code> (10 m) turn and watch. It does not pass further along.</li>
+    <li><b>Caution.</b> <code>RaiseCaution</code> makes every member Cautious (see <a href="#stealth">Awareness and alert levels</a>).</li>
+    <li><b>Search points.</b> <code>ClaimSearchPoint(Location, Spacing)</code> answers whether a searching enemy may take a point. It refuses a point within <code>Spacing</code> of one claimed in the last 30 s.</li>
     <li><b>Deaths.</b> <code>ReportDeath</code> frees a dead member's token and flank, and lists the body as unfound when the squad was not fighting. <code>RaiseAlarm</code> and <code>RunRadioCheck</code> are covered under <a href="#bodies">Bodies</a>.</li>
   </ul>
 </section>
@@ -665,8 +691,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 <section id="support">
   <h2>Checkpoints, HUD and damage numbers</h2>
   <ul>
-    <li><b>Checkpoints.</b> <code>BP_Checkpoint</code> has a trigger volume and a <code>SpawnPoint</code>. When the player walks in, it activates once and raises <code>OnReached</code>; the player respawns at the latest one. <code>Order</code> numbers them. The trigger does not block shots.</li>
-    <li><b>HUD.</b> <code>HUD_CoverShooter</code> is the game mode's HUD class. It creates the widgets and is the only thing other Blueprints talk to: <code>BindToPawn</code>, <code>ShowNotice(Message)</code>, <code>ShowEndScreen(Title)</code>, <code>TogglePause</code>. Reach it with Get HUD on the player controller. <code>WBP_HUD</code> binds to the player weapon's <code>OnAmmoChanged</code> and <code>OnReloadStarted</code>, to health, to cover and to <code>AC_Stealth</code>. A new weapon needs no HUD work.</li>
+    <li><b>Checkpoints.</b> <code>BP_Checkpoint</code> has a trigger volume and a <code>SpawnPoint</code>. When the player walks in, it activates once and raises <code>OnReached</code>; the player respawns at the latest one, and reaching one refills the player's distractions. <code>Order</code> numbers them. The trigger does not block shots.</li>
+    <li><b>HUD.</b> <code>HUD_CoverShooter</code> is the game mode's HUD class. It creates the widgets and is the only thing other Blueprints talk to: <code>BindToPawn</code>, <code>RefreshWeapon(InPawn)</code> after a weapon switch, <code>ShowNotice(Message)</code>, <code>ShowEndScreen(Title)</code>, <code>TogglePause</code>. Reach it with Get HUD on the player controller. <code>WBP_HUD</code> binds to the player weapon's <code>OnAmmoChanged</code> and <code>OnReloadStarted</code>, to health, to cover and to <code>AC_Stealth</code>. A new weapon needs no HUD work.</li>
     <li><b>Damage numbers.</b> <code>BP_DamageNumber</code> spawns from the weapon's <code>OnDamageDealt</code> when the shooter's character row has <code>HasDamageNumbers</code> on. Weak-point hits are styled differently.</li>
   </ul>
 </section>
@@ -680,6 +706,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Aim</td><td><code>IA_Aim</code></td><td><code>IMC_CoverShooter</code></td><td>Right mouse button</td><td>Left trigger</td></tr>
     <tr><td>Fire</td><td><code>IA_Fire</code></td><td><code>IMC_Shooting</code></td><td>Left mouse button</td><td>Right trigger</td></tr>
     <tr><td>Reload</td><td><code>IA_Reload</code></td><td><code>IMC_Shooting</code></td><td>R</td><td>Left face button (X / Square)</td></tr>
+    <tr><td>Switch weapon</td><td><code>IA_SwitchWeapon</code></td><td><code>IMC_Shooting</code></td><td>X</td><td>D-pad down</td></tr>
     <tr><td>Sprint</td><td><code>IA_Sprint</code></td><td><code>IMC_CoverShooter</code></td><td>Left Shift</td><td>Left shoulder</td></tr>
     <tr><td>Walk</td><td><code>IA_Walk</code></td><td><code>IMC_CoverShooter</code></td><td>Left Ctrl</td><td>Right shoulder</td></tr>
     <tr><td>Crouch; slide while sprinting</td><td><code>IA_Crouch</code></td><td><code>IMC_CoverShooter</code></td><td>C</td><td>Right face button (B / Circle)</td></tr>
