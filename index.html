@@ -380,20 +380,20 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td colspan="4"><b>Target</b></td></tr>
     <tr><td><code>HasTarget</code></td><td class="ty">Boolean</td><td>A hostile has been detected (<code>SetTarget</code>) and not yet dropped (<code>ClearTarget</code>).</td><td>Entering Combat; the takedown check</td></tr>
     <tr><td><code>HasLOS</code></td><td class="ty">Boolean</td><td>The controller has a clear line of sight to the target this tick.</td><td>Peek and fire; flanking</td></tr>
-    <tr><td><code>IsTargetLost</code></td><td class="ty">Boolean</td><td>The target has not been seen for 6 seconds.</td><td>Leaving Combat for Search</td></tr>
+    <tr><td><code>IsTargetLost</code></td><td class="ty">Boolean</td><td>The target has not been seen for <code>TargetLostTime</code>.</td><td>Leaving Combat for Search</td></tr>
     <tr><td><code>IsInCombat</code></td><td class="ty">Boolean</td><td><code>HasTarget</code> and not <code>IsTargetLost</code>.</td><td>The Combat state and everything under it</td></tr>
-    <tr><td><code>_isTargetFar</code></td><td class="ty">Boolean</td><td>The last known target position is more than 2000 cm away.</td><td><code>CanAdvance</code></td></tr>
+    <tr><td><code>_isTargetFar</code></td><td class="ty">Boolean</td><td>The last known target position is further than <code>FarTargetDistance</code>.</td><td><code>CanAdvance</code></td></tr>
     <tr><td><code>_isTargetInCover</code></td><td class="ty">Boolean</td><td>The target answers <code>IsInCover</code> true.</td><td>Fire decisions</td></tr>
     <tr><td colspan="4"><b>Self</b></td></tr>
     <tr><td><code>IsDead</code></td><td class="ty">Boolean</td><td>Health reached zero (<code>HandleDeath</code>).</td><td>The Dead state; stops every other state</td></tr>
     <tr><td><code>IsHeavyHit</code></td><td class="ty">Boolean</td><td>A hit large enough to stagger arrived. Cleared when the HitReact task ends.</td><td>The HitReact state</td></tr>
-    <tr><td><code>_isHealthLow</code></td><td class="ty">Boolean</td><td>Health is under 30% of maximum.</td><td><code>IsRetreatWanted</code></td></tr>
+    <tr><td><code>_isHealthLow</code></td><td class="ty">Boolean</td><td>Health is under <code>LowHealthFraction</code> of maximum.</td><td><code>IsRetreatWanted</code></td></tr>
     <tr><td><code>IsAmmoEmpty</code></td><td class="ty">Boolean</td><td>The weapon answers <code>IsAmmoEmpty</code> true.</td><td>The Reload state; blocks <code>CanPeek</code></td></tr>
-    <tr><td><code>_isSuppressed</code></td><td class="ty">Boolean</td><td>Suppression on <code>AC_Health</code> is above 0.6.</td><td>Blocks <code>CanPeek</code>, so the enemy hunkers</td></tr>
+    <tr><td><code>_isSuppressed</code></td><td class="ty">Boolean</td><td>Suppression on <code>AC_Health</code> is above <code>SuppressedThreshold</code>.</td><td>Blocks <code>CanPeek</code>, so the enemy hunkers</td></tr>
     <tr><td colspan="4"><b>Cover</b></td></tr>
     <tr><td><code>HasSlot</code></td><td class="ty">Boolean</td><td>A cover slot is reserved (<code>CurrentSlot</code> is valid).</td><td>Moving to cover</td></tr>
-    <tr><td><code>IsAtSlot</code></td><td class="ty">Boolean</td><td>Within 150 cm of the reserved slot.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
-    <tr><td><code>_isCoverCompromised</code></td><td class="ty">Boolean</td><td>The target is within 400 cm of the slot or on the wrong side of it.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
+    <tr><td><code>IsAtSlot</code></td><td class="ty">Boolean</td><td>Within <code>SlotArriveDistance</code> of the reserved slot.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
+    <tr><td><code>_isCoverCompromised</code></td><td class="ty">Boolean</td><td>The target is within <code>CoverCompromisedDistance</code> of the slot or on the wrong side of it.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
     <tr><td><code>IsInCover</code></td><td class="ty">Boolean</td><td><code>IsAtSlot</code> and not <code>_isCoverCompromised</code>.</td><td>The InCover states (Hunker, PeekAndShoot, Reload)</td></tr>
     <tr><td><code>_isCoverNeeded</code></td><td class="ty">Boolean</td><td>Has a target and is not at a slot, or the slot is compromised.</td><td><code>IsSeekingCover</code>, <code>IsLeavingCover</code></td></tr>
     <tr><td><code>_hasNoCover</code></td><td class="ty">Boolean</td><td>A cover search failed recently; true until <code>NoCoverUntil</code>.</td><td>Stops repeated cover searches; the enemy fires from the open</td></tr>
@@ -402,9 +402,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CanPeek</code></td><td class="ty">Boolean</td><td><code>HasToken</code>, not suppressed and not out of ammo.</td><td>PeekAndShoot instead of Hunker</td></tr>
     <tr><td colspan="4"><b>Squad</b></td></tr>
     <tr><td><code>HasToken</code></td><td class="ty">Boolean</td><td>The squad director granted an attack token (<code>RequestToken</code>).</td><td><code>CanPeek</code>; only token holders fire aimed shots</td></tr>
-    <tr><td><code>IsFlankWanted</code></td><td class="ty">Boolean</td><td>In cover with no line of sight for 8 seconds.</td><td>Asks the director for a flank</td></tr>
+    <tr><td><code>IsFlankWanted</code></td><td class="ty">Boolean</td><td>In cover with no line of sight for <code>FlankWaitTime</code>.</td><td>Asks the director for a flank</td></tr>
     <tr><td><code>IsFlankApproved</code></td><td class="ty">Boolean</td><td>The director approved the flank (one flanker at a time).</td><td>The Flank state</td></tr>
-    <tr><td><code>CanAdvance</code></td><td class="ty">Boolean</td><td>In cover for 5 seconds and the target is far.</td><td>The Advance state</td></tr>
+    <tr><td><code>CanAdvance</code></td><td class="ty">Boolean</td><td>In cover for <code>AdvanceWaitTime</code> and the target is far.</td><td>The Advance state</td></tr>
     <tr><td><code>IsRetreatWanted</code></td><td class="ty">Boolean</td><td><code>_isHealthLow</code> and not <code>HasRetreated</code>.</td><td>The Retreat state</td></tr>
     <tr><td><code>HasRetreated</code></td><td class="ty">Boolean</td><td>A retreat has already been done.</td><td>Limits retreating to once</td></tr>
     <tr><td><code>IsCallingOut</code></td><td class="ty">Boolean</td><td>Shouting to the squad after spotting a hostile; true for <code>CallOutTime</code>.</td><td>Blocks the combat bark; killing the enemy while true cancels the call-out</td></tr>
@@ -416,6 +416,19 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>IsCheckingAlly</code></td><td class="ty">Boolean</td><td>Sent by the director to check on a silent squad mate.</td><td>The CheckOnAlly state</td></tr>
     <tr><td><code>HasPatrol</code></td><td class="ty">Boolean</td><td>A <code>BP_PatrolPath</code> is assigned.</td><td>Patrol instead of Idle</td></tr>
     <tr><td><code>IsReturningToPost</code></td><td class="ty">Boolean</td><td>The enemy left its post or route and has not walked back yet.</td><td>The ReturnToPost state</td></tr>
+  </table></div>
+  <h3>Thresholds behind the flags</h3>
+  <p>These are variables on <code>AC_EnemyBrain</code>. Change the class default to affect every enemy, or select a placed enemy and change it on its brain component for that enemy only.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Type</th><th>Meaning</th><th>Default</th></tr>
+    <tr><td><code>TargetLostTime</code></td><td class="ty">Float</td><td>Seconds without seeing the target before it counts as lost</td><td>6</td></tr>
+    <tr><td><code>FarTargetDistance</code></td><td class="ty">Float</td><td>Distance in cm beyond which the target counts as far</td><td>2000</td></tr>
+    <tr><td><code>LowHealthFraction</code></td><td class="ty">Float</td><td>Health fraction under which the enemy wants to retreat</td><td>0.3</td></tr>
+    <tr><td><code>SuppressedThreshold</code></td><td class="ty">Float</td><td>Suppression (0 to 1) above which the enemy stops peeking</td><td>0.6</td></tr>
+    <tr><td><code>SlotArriveDistance</code></td><td class="ty">Float</td><td>Distance in cm at which the enemy counts as being at its cover slot</td><td>150</td></tr>
+    <tr><td><code>CoverCompromisedDistance</code></td><td class="ty">Float</td><td>Cover is compromised when the target is closer than this, in cm</td><td>400</td></tr>
+    <tr><td><code>FlankWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover without line of sight before asking to flank</td><td>8</td></tr>
+    <tr><td><code>AdvanceWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover with a far target before advancing</td><td>5</td></tr>
   </table></div>
   <p>Values that are not booleans:</p>
   <div class="tw"><table>
