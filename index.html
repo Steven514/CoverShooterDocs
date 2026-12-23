@@ -598,11 +598,13 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
     <tr><td><code>CoverPeekHighRightOffset</code>, <code>CoverPeekHighLeftOffset</code></td><td class="ty">Vector</td><td>How far the character moves around each edge of high cover</td></tr>
     <tr><td><code>CoverPeekPlayRate</code></td><td class="ty">Float</td><td>Speed of the step out and back (1.0)</td></tr>
+    <tr><td><code>CoverPeekClothScale</code></td><td class="ty">Float</td><td>How far cloth on the look may swing during a peek, as a share of normal (0.35). Use 1.0 for full swing.</td></tr>
     <tr><td><code>CoverArmsAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Pistol hold laid over the arms during high-cover idles and every peek step</td></tr>
     <tr><td><code>CoverArmsSlot</code></td><td class="ty">Name</td><td>Animation slot the pistol hold plays in (<code>CoverArms</code>)</td></tr>
   </table></div>
   <ul>
     <li><b>Change how far a peek steps.</b> Edit the offsets in Class Defaults of <code>BP_Player</code> or <code>BP_BaseEnemy</code>. Keep an offset close to the distance the animation's feet travel, or the feet slide.</li>
+    <li><b>Interrupting a peek.</b> Releasing aim part-way out, or aiming again part-way back, turns the character around from where it is. Nothing needs setting up for this.</li>
     <li><b>Swap a peek animation.</b> A Start animation begins in the cover idle and ends standing at the character's centre. An End animation is the reverse. Movement has to be on the pelvis.</li>
     <li><b>Make another weapon type hold correctly in cover.</b> Set <code>CoverArmsAnim</code> to that weapon's idle hold.</li>
   </ul>
