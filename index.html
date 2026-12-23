@@ -180,7 +180,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/AI/Tasks</code></td><td>State tree tasks (<code>STT_*</code>) and the condition <code>STC_BrainFlag</code></td></tr>
     <tr><td><code>CoverShooter/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
     <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
-    <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_CoverSlot</code></td></tr>
+    <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_Cover</code>, <code>BP_CoverSlot</code></td></tr>
     <tr><td><code>ThirdPersonKit</code></td><td>Art and audio: weapon meshes (<code>Meshes</code>), sound cues (<code>Audio</code>), particle effects (<code>Particles</code>) and their materials and textures</td></tr>
     <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
     <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_Game</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
@@ -266,7 +266,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h3>Values that are not in a table</h3>
   <div class="tw"><table>
     <tr><th>Where</th><th>What</th></tr>
-    <tr><td><code>BP_SquadDirector</code> defaults</td><td><code>MaxTokens</code> (3): how many enemies may shoot at once. <code>CallOutCombatRange</code>, <code>ShareSuspicionRange</code>: read from the stealth row at begin play. <code>IsAwarenessDebugShown</code>: draws each enemy's awareness. <code>StealthRow</code>: which <code>DT_Stealth</code> row supplies the call-out and sharing ranges. <code>IsCheckOnAllyEnabled</code> (off): radio checks for missing squad mates.</td></tr>
+    <tr><td><code>BP_SquadDirector</code> defaults</td><td><code>MaxTokens</code> (3): how many enemies may shoot at once. <code>CallOutCombatRange</code>, <code>ShareSuspicionRange</code>: read from the stealth row at begin play. <code>CallOutHearRange</code> (3000 cm): how far a call-out is heard. <code>IsAwarenessDebugShown</code>: draws each enemy's awareness. <code>StealthRow</code>: which <code>DT_Stealth</code> row supplies the call-out and sharing ranges. <code>IsCheckOnAllyEnabled</code> (off): radio checks for missing squad mates.</td></tr>
     <tr><td><code>BP_BaseCombatCharacter</code> defaults</td><td>Rig setup per child: <code>LookClass</code>, <code>HandSocketR/L</code>, <code>GripOffsetR/L</code>, <code>HideVisualBone</code>. Empty sound and effect slots (see <a href="#noise">Noise</a>). Animation budget: <code>AnimFarDistance</code>, <code>AnimFarInterval</code>, <code>AnimOffscreenInterval</code>.</td></tr>
     <tr><td><code>BP_PatrolPath</code> instance</td><td><code>WaitTime</code> (1.5 s) at each point</td></tr>
     <tr><td><code>BP_CoverSlot</code> instance</td><td><code>IsLow</code>, <code>CanPeekLeft</code>, <code>CanPeekRight</code></td></tr>
@@ -555,7 +555,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <ul>
     <li><b>Attack tokens.</b> An enemy must hold a token to peek and shoot. <code>MaxTokens</code> is 2, so at most two enemies fire at once and the rest hunker. Raise it for a harder fight. Functions: <code>RequestToken</code>, <code>ReleaseToken</code>.</li>
     <li><b>Flanking.</b> One enemy at a time may flank. <code>RequestFlank</code>, <code>ReleaseFlank</code>.</li>
-    <li><b>Call-out.</b> An enemy that enters combat with a target spends <code>CallOutTime</code> (1.5 s) calling out: it barks <code>BarkCallOut</code> ("Over here!") and plays the call-out slots. Only when that finishes does the brain call <code>CompleteCallOut</code> on the director. Squad mates within <code>CallOutCombatRange</code> (25 m) of the caller get the target and join the fight; those further away run to the caller's position to investigate. <b>If the caller dies during the 1.5 s, nobody is told.</b></li>
+    <li><b>Call-out.</b> An enemy that enters combat with a target spends <code>CallOutTime</code> (1.5 s) calling out: it barks <code>BarkCallOut</code> ("Over here!") and plays the call-out slots. Only when that finishes does the brain call <code>CompleteCallOut</code> on the director. Squad mates within <code>CallOutCombatRange</code> (25 m) of the caller get the target and join the fight; those further away but within <code>CallOutHearRange</code> (30 m) run to the caller's position to investigate. Anyone beyond that hears nothing. <b>If the caller dies during the 1.5 s, nobody is told.</b></li>
     <li><b>Suspicion is barely shared.</b> When an unaware enemy becomes suspicious or starts investigating, <code>ShareSuspicion</code> makes the single nearest unaware squad mate within <code>ShareSuspicionRange</code> (10 m) turn and watch. It does not pass further along.</li>
     <li><b>Caution.</b> <code>RaiseCaution</code> makes every member Cautious (see <a href="#awareness">Awareness and alert levels</a>).</li>
     <li><b>Search points.</b> <code>ClaimSearchPoint(Location, Spacing)</code> answers whether a searching enemy may take a point. It refuses a point within <code>Spacing</code> of one claimed in the last 30 s.</li>
@@ -634,7 +634,17 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="cover">
   <h2>Cover slots and EQS</h2>
-  <p><code>BP_CoverSlot</code> marks one place to take cover. Its forward arrow points at the wall; place it about 50 cm from the wall. A character in the slot stands at <code>GetStandLocation</code>, which is the slot moved <code>StandOffset</code> toward the wall and, at a slot that peeks, <code>EdgeInsetLow</code> or <code>EdgeInsetHigh</code> away from the peek edge. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
+  <p><code>BP_Cover</code> is a cover piece: a block that makes its own cover slots. Place one, scale it to the size of the wall, and it adds a <code>BP_CoverSlot</code> every <code>SlotSpacing</code> along each face that is at least <code>MinFaceLength</code> long. The slots at the two ends of a face can peek around that end; a face with a single slot peeks both ways. Slots follow the piece when it is moved, scaled or duplicated.</p>
+  <div class="tw"><table>
+    <tr><th>Setting on <code>BP_Cover</code></th><th>Type</th><th>Meaning</th><th>Default</th></tr>
+    <tr><td><code>SlotSpacing</code></td><td class="ty">Float</td><td>Distance between slots along a face</td><td class="n">100&nbsp;cm</td></tr>
+    <tr><td><code>MinFaceLength</code></td><td class="ty">Float</td><td>Faces shorter than this get no slots, so the thin ends of a wall stay empty</td><td class="n">100&nbsp;cm</td></tr>
+    <tr><td><code>LowMaxHeight</code></td><td class="ty">Float</td><td>A piece this tall or shorter is low cover; taller is high cover</td><td class="n">150&nbsp;cm</td></tr>
+    <tr><td><code>SlotDistanceLow</code>, <code>SlotDistanceHigh</code></td><td class="ty">Float</td><td>How far from the face the slots sit at low and high cover</td><td class="n">55&nbsp;cm, 50&nbsp;cm</td></tr>
+    <tr><td><code>CanBeTraversed</code></td><td class="ty">Boolean</td><td>Whether the piece can be vaulted or climbed. Turn it off for high cover that should block the way.</td><td class="n">on</td></tr>
+  </table></div>
+  <p>The size comes from the actor's scale: a scale of 0.5 &times; 4 &times; 1.25 is a wall 50&nbsp;cm thick, 4&nbsp;m long and 1.25&nbsp;m tall, with four slots on each long face. A 1.2 &times; 1.2 &times; 2.5 pillar gets one slot on each of its four faces.</p>
+  <p><code>BP_CoverSlot</code> marks one place to take cover. To put a slot somewhere a cover piece does not, place a <code>BP_CoverSlot</code> by hand. Its forward arrow points at the wall; place it about 50 cm from the wall. A character in the slot stands at <code>GetStandLocation</code>, which is the slot moved <code>StandOffset</code> toward the wall and, at a slot that peeks, <code>EdgeInsetLow</code> or <code>EdgeInsetHigh</code> away from the peek edge. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
   <div class="tw"><table>
     <tr><th>Slot setting</th><th>Meaning</th></tr>
     <tr><td><code>IsLow</code></td><td>Low cover: the user crouches and can shoot over it. Low cover is 125 cm tall so it can still be vaulted.</td></tr>
@@ -1024,6 +1034,16 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/UI/Glyphs</code></td><td>The icon textures, one folder per device (<code>Keyboard</code>, <code>Xbox</code>, <code>PlayStation</code>, <code>Switch</code>) plus <code>Gamepad</code> for the stick icons all controllers share</td></tr>
   </table></div>
   <p>The Blueprints are in <code>CoverShooter/UI/Input</code> and are registered in Project Settings &rarr; Game &rarr; Common Input &rarr; Windows, under Controller Data. The default gamepad there is <code>Xbox</code>.</p>
+  <h3>How the controller type is detected</h3>
+  <p>The <b>Game Input</b> plugin reads controllers and reports what kind each one is. Each controller data Blueprint lists the hardware it answers to in <code>Gamepad Hardware Id Mapping</code>, and Common UI picks the Blueprint that matches the controller in use.</p>
+  <div class="tw"><table>
+    <tr><th>Blueprint</th><th>Input Device Name</th><th>Hardware Device Identifier</th></tr>
+    <tr><td><code>BP_ControllerData_Xbox</code></td><td><code>GameInput</code></td><td><code>XboxOne</code>, <code>Xbox360</code></td></tr>
+    <tr><td><code>BP_ControllerData_PlayStation</code></td><td><code>GameInput</code></td><td><code>PlayStation</code></td></tr>
+    <tr><td><code>BP_ControllerData_Switch</code></td><td><code>GameInput</code></td><td><code>Switch</code></td></tr>
+  </table></div>
+  <p><code>PlayStation</code> and <code>Switch</code> are names this project gives to specific controllers. They are set in Project Settings &rarr; Plugins &rarr; Game Input Plugin Settings &rarr; Device Configurations: one entry per controller model with its Vendor Id and Product Id, <b>Override Hardware Device Id String</b> ticked and the name typed in. The entries cover the DualSense, DualSense Edge, both DualShock 4 models, the Switch Pro Controller and the Switch 2 Pro Controller. A controller that is not listed shows the default gamepad icons.</p>
+  <p>To add a controller model, connect it, search the output log for <code>VendorId</code> to read its two numbers, and add a Device Configurations entry with the name of the icon set it should use.</p>
   <h3>Show an icon in a widget</h3>
   <ol>
     <li>Add a <b>Common Action Widget</b> to the widget.</li>
@@ -1032,14 +1052,12 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <p>The widget looks up the key mapped to that action in <code>IMC_CoverShooter</code> for the device in use, so rebinding an action changes its icon. <code>WBP_Game</code> does this for the cover and takedown prompt: <code>SetCoverPrompt(PromptText, IsShown, Action)</code> sets the text and the icon on <code>PromptGlyph</code>.</p>
   <h3>Change an icon</h3>
   <p>Open the device's controller data Blueprint, find the key in <code>Input Brush Data Map</code> under Class Defaults, and set its brush image. To add a key that has no icon yet, add an entry with the key and a brush.</p>
-  <h3>Choose the controller icon set</h3>
-  <p>The pause menu button <b>Controller icons</b> cycles Xbox, PlayStation and Switch. It calls <code>CycleGamepadGlyphs</code> on <code>HUD_CoverShooter</code>. To set it from elsewhere, call <code>SetGamepadGlyphs</code> on the HUD with an <code>EN_GamepadGlyphs</code> value; the current choice is <code>GamepadGlyphs</code>.</p>
   <h3>Add another controller</h3>
   <ol>
     <li>Import its icons into a new folder under <code>CoverShooter/UI/Glyphs</code>.</li>
     <li>Duplicate <code>BP_ControllerData_Xbox</code>, set <code>Gamepad Name</code> to the new name and point each key's brush at the new icons.</li>
     <li>Add the Blueprint to Controller Data in the Common Input project settings.</li>
-    <li>Add the name to <code>EN_GamepadGlyphs</code> and to <code>SetGamepadGlyphs</code>, <code>CycleGamepadGlyphs</code> and <code>GetGamepadGlyphsLabel</code> on <code>HUD_CoverShooter</code>.</li>
+    <li>Fill <code>Gamepad Hardware Id Mapping</code> on the new Blueprint and add a Device Configurations entry for each model, as above.</li>
   </ol>
 </section>
 
@@ -1062,14 +1080,26 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb. Vaults from 0.5 to 1.25 m, thin and thick walls, hurdles in a row, a table with a step down, climbs from 1.5 to 2.5 m, and 1 m / 2 m / 3 m steps ending in a drop</td></tr>
-    <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
+    <tr><td>2 · Cover</td><td><code>BP_Cover</code> pieces with low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
-    <tr><td>5 · Combat</td><td>Three enemies with cover and one melee enemy, for a full fight</td></tr>
+    <tr><td>5 · Combat</td><td>A hub of pads, one per fight (see <a href="#gym-combat">Combat tests</a>)</td></tr>
     <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
     <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
     <tr><td>8 · Enemy spawners</td><td>Six rooms, one <code>BP_EnemySpawner</code> per spawn condition: level start, trigger volume, alert level, spawner cleared, timer, and a <code>BP_SpawnerSwitch</code> for manual</td></tr>
   </table></div>
+  <h3 id="gym-combat">Combat tests</h3>
+  <p>The <b>5 COMBAT</b> pad arrives at a second row of pads, one per fight. Each fight is in its own walled room far enough from the others that nothing in one room is heard in the next. Every room has a checkpoint at its entrance, a <b>BACK TO COMBAT TESTS</b> pad and a <b>BACK TO START</b> pad.</p>
+  <div class="tw"><table>
+    <tr><th>Pad</th><th>Fight</th></tr>
+    <tr><td>Shooter duel</td><td>One shooter with cover on both sides</td></tr>
+    <tr><td>Shooter squad</td><td>Three shooters with cover, in lane 5: attack tokens, flanking and advancing</td></tr>
+    <tr><td>Melee duel</td><td>One <code>BP_MeleeEnemy</code></td></tr>
+    <tr><td>Melee rush</td><td>Three <code>BP_MeleeEnemy</code> at once</td></tr>
+    <tr><td>Mixed squad</td><td>Two shooters and two <code>BP_MeleeEnemy</code></td></tr>
+    <tr><td>Open ground</td><td>Two shooters in a room with no cover, so they fight from the open</td></tr>
+  </table></div>
+  <p>To add a fight: wall off a room, place <code>BP_Cover</code> pieces and enemies in it, add a Nav Mesh Bounds Volume over the floor, place a Target Point at the entrance, and add a <code>BP_WarpPad</code> to the row with that Target Point as its <code>Destination</code>. Keep rooms at least <code>CallOutHearRange</code> apart.</p>
   <h3>Warp pads</h3>
   <p>The gym starts at a row of eight <code>BP_WarpPad</code> actors (<code>/Game/CoverShooter/Level</code>), one per lane, labelled on the floor. Step on a pad to arrive at the start of that lane. Each lane has a <b>BACK TO START</b> pad on its left side that returns to the row.</p>
   <p>To add a warp anywhere, place a <code>BP_WarpPad</code> and set these in its Details panel:</p>
