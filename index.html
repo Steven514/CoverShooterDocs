@@ -219,7 +219,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>ProjectileClass</code></td><td class="ty">Class (Soft Reference)</td><td>Projectile weapons only: what to spawn</td><td colspan="2">unused</td></tr>
     <tr><td><code>ProjectileSpeed</code></td><td class="ty">Float</td><td>Projectile weapons only: speed in cm/s</td><td colspan="2">unused</td></tr>
     <tr><td><code>ReadyAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Half-raised pose shown while suspicious. Optional.</td><td>none</td><td>set</td></tr>
-    <tr><td><code>NoiseRange</code></td><td class="ty">Float</td><td>How far a shot is heard, in cm. Lower it for a suppressed weapon.</td><td class="n">4000</td><td class="n">4000</td></tr>
+    <tr><td><code>NoiseRange</code></td><td class="ty">Float</td><td>How far a shot is heard, in cm. Lower it for a suppressed weapon.</td><td class="n">1000</td><td class="n">1000</td></tr>
   </table></div>
 
   <h3><code>DT_Characters</code>: one row per kind of unit</h3>
@@ -240,8 +240,10 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>WeakPointOffsets</code></td><td class="ty">Vector array</td><td>Offset from the bone</td><td colspan="2">(0, 0, 9) on the head, none on the rest</td></tr>
     <tr><td><code>SlideMinEntrySpeed</code>, <code>SlideBoostSpeed</code>, <code>SlideEndSpeed</code></td><td class="ty">Float</td><td>Speed needed to start a slide, speed at its start, speed at which it ends (cm/s)</td><td colspan="2">520, 850, 260</td></tr>
     <tr><td><code>SlideMaxTime</code>, <code>SlideFriction</code>, <code>SlideBraking</code></td><td class="ty">Float</td><td>Longest slide in seconds, ground friction and braking while sliding</td><td colspan="2">1.6, 0.35, 380</td></tr>
-    <tr><td><code>RunNoiseRange</code></td><td class="ty">Float</td><td>How far a running footstep is heard, in cm</td><td class="n">900</td><td class="n">900</td></tr>
-    <tr><td><code>SprintNoiseRange</code>, <code>LandingNoiseRange</code>, <code>SlideNoiseRange</code></td><td class="ty">Float</td><td>How far a sprint step, a landing and a slide are heard</td><td class="n">1400</td><td class="n">1400</td></tr>
+    <tr><td><code>RunNoiseRange</code></td><td class="ty">Float</td><td>How far a running footstep is heard, in cm</td><td class="n">400</td><td class="n">400</td></tr>
+    <tr><td><code>SprintNoiseRange</code></td><td class="ty">Float</td><td>How far a sprint step is heard, in cm</td><td class="n">800</td><td class="n">800</td></tr>
+    <tr><td><code>LandingNoiseRange</code></td><td class="ty">Float</td><td>How far a landing is heard, in cm</td><td class="n">200</td><td class="n">200</td></tr>
+    <tr><td><code>SlideNoiseRange</code></td><td class="ty">Float</td><td>How far a slide is heard, in cm</td><td class="n">300</td><td class="n">300</td></tr>
   </table></div>
   <h3>Hit zones</h3>
   <p>A shot takes the multiplier of the zone whose centre is closest to the shot's path, measured against that zone's radius. A shot that passes through no zone deals x1.</p>
@@ -349,7 +351,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><code>Baton</code> swings with <code>AS_MeleeRiotBatonSwingAttack_02_Manny</code>, set in the row's <code>FireAnim</code>.</li>
   </ul>
   <h3>Suppressed weapons</h3>
-  <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
+  <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 400 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
   <h3>A new kind of weapon</h3>
   <p>Add a new abstract child of <code>BP_BaseRangeWeapon</code> if it uses ammunition (for example a beam), or of <code>BP_BaseWeapon</code> if it does not. Give it its own attack component, override <code>ExecuteAttack</code> to call that component, and bind the component's hit event to the weapon's <code>OnDamageDealt</code> and <code>OnHitConfirmed</code>. <code>BP_BaseHitScanWeapon</code> shows the pattern: one override and one handler.</p>
 </section>
@@ -778,10 +780,10 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Source</th><th>Tag</th><th>Heard within</th><th>An unaware enemy</th></tr>
     <tr><td>Still, walking (up to 250 cm/s), crouched</td><td>—</td><td>Silent</td><td>Nothing</td></tr>
-    <tr><td>Running (up to 550 cm/s)</td><td><code>Footstep</code></td><td class="n">9 m</td><td>Suspicious: turns to the sound, relaxes after about 5 s</td></tr>
-    <tr><td>Sprinting, landing from a jump or drop, starting a slide</td><td><code>LoudStep</code></td><td class="n">14 m</td><td>Suspicious, then 1.2 s later walks over and looks around</td></tr>
-    <tr><td>Gunshot</td><td><code>Gunshot</code></td><td>The weapon row's <code>NoiseRange</code> (40 m; 8 m suppressed)</td><td>Runs to investigate</td></tr>
-    <tr><td>Thrown distraction</td><td>—</td><td class="n">15 m</td><td>Only the nearest free enemy walks over and looks around (see <a href="#distraction">Distraction throw</a>)</td></tr>
+    <tr><td>Running (up to 550 cm/s)</td><td><code>Footstep</code></td><td class="n">4 m</td><td>Suspicious: turns to the sound, relaxes after about 5 s</td></tr>
+    <tr><td>Sprinting, landing from a jump or drop, starting a slide</td><td><code>LoudStep</code></td><td class="n">8 m, 2 m, 3 m</td><td>Suspicious, then 1.2 s later walks over and looks around</td></tr>
+    <tr><td>Gunshot</td><td><code>Gunshot</code></td><td>The weapon row's <code>NoiseRange</code> (10 m; 4 m suppressed)</td><td>Runs to investigate</td></tr>
+    <tr><td>Thrown distraction</td><td>—</td><td class="n">8 m</td><td>Only the nearest free enemy walks over and looks around (see <a href="#distraction">Distraction throw</a>)</td></tr>
   </table></div>
   <p>Ranges are the four noise columns in <code>DT_Characters</code>. Timing is in <code>DT_Stealth</code>:</p>
   <div class="tw"><table>
@@ -895,7 +897,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th><code>DT_Stealth</code> column</th><th>Type</th><th>Effect</th><th>Default</th></tr>
     <tr><td><code>DistractionCarry</code></td><td class="ty">Integer</td><td>How many the player starts with</td><td class="n">3</td></tr>
-    <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">1500 cm</td></tr>
+    <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">800 cm</td></tr>
     <tr><td><code>DistractionThrowSpeed</code></td><td class="ty">Float</td><td>Launch speed; higher throws further</td><td class="n">1400 cm/s</td></tr>
     <tr><td><code>ThrowReleaseTime</code></td><td class="ty">Float</td><td>Seconds into <code>ThrowAnim</code> when the object leaves the hand. Match it to the release frame of the animation.</td><td class="n">0.85 s</td></tr>
     <tr><td><code>ThrowHandSocket</code></td><td class="ty">Name</td><td>Bone or socket on the character's visible mesh the object leaves from</td><td class="n">hand_r</td></tr>
