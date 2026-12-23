@@ -362,7 +362,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CharacterRow</code></td><td>Row name in <code>DT_Characters</code>. Applied once by <code>ApplyCharacterData</code>.</td></tr>
     <tr><td><code>AC_Health</code></td><td>Owns <code>Health</code>, <code>MaxHealth</code>, <code>IsDead</code>, regeneration and the last attacker. All damage ends here.</td></tr>
     <tr><td><code>WeaponSlot</code> + <code>GetWeapon</code></td><td>Child-actor component that holds the weapon. <code>GetWeapon</code> creates it on first use from the weapon row's class.</td></tr>
-    <tr><td><code>LookClass</code></td><td>The visual character (<code>BP_Manny</code> for the player, <code>BP_Twinblast</code> for enemies). The sample's animation rig drives it.</td></tr>
+    <tr><td><code>LookClass</code></td><td>The visual character (<code>BP_Manny</code> for the player, <code>BP_UE4_Mannequin</code> for enemies). The sample's animation rig drives it.</td></tr>
   </table></div>
   <h3><code>BPI_Combatant</code> messages</h3>
   <div class="tw"><table>
@@ -532,7 +532,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h2>Squad director, tokens and call-outs</h2>
   <p><code>BP_SquadDirector</code> is one actor per level that coordinates the enemies. Brains register with it on begin play.</p>
   <ul>
-    <li><b>Attack tokens.</b> An enemy must hold a token to peek and shoot. <code>MaxTokens</code> is 3, so at most three enemies fire at once and the rest hunker. Raise it for a harder fight. Functions: <code>RequestToken</code>, <code>ReleaseToken</code>.</li>
+    <li><b>Attack tokens.</b> An enemy must hold a token to peek and shoot. <code>MaxTokens</code> is 2, so at most two enemies fire at once and the rest hunker. Raise it for a harder fight. Functions: <code>RequestToken</code>, <code>ReleaseToken</code>.</li>
     <li><b>Flanking.</b> One enemy at a time may flank. <code>RequestFlank</code>, <code>ReleaseFlank</code>.</li>
     <li><b>Call-out.</b> An enemy that enters combat with a target spends <code>CallOutTime</code> (1.5 s) calling out: it barks <code>BarkCallOut</code> ("Over here!") and plays the call-out slots. Only when that finishes does the brain call <code>CompleteCallOut</code> on the director. Squad mates within <code>CallOutCombatRange</code> (25 m) of the caller get the target and join the fight; those further away run to the caller's position to investigate. <b>If the caller dies during the 1.5 s, nobody is told.</b></li>
     <li><b>Suspicion is barely shared.</b> When an unaware enemy becomes suspicious or starts investigating, <code>ShareSuspicion</code> makes the single nearest unaware squad mate within <code>ShareSuspicionRange</code> (10 m) turn and watch. It does not pass further along.</li>
