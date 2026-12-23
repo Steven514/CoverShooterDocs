@@ -614,6 +614,18 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverWalkHighRightAnim</code>, <code>CoverWalkHighLeftAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Walk loops at high cover</td></tr>
     <tr><td><code>CoverWalkClipSpeed</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Float</td><td>Ground speed the walk loops were made for (80). The loop plays faster or slower to match <code>WallWalkSpeed</code>; change this if the feet slide.</td></tr>
   </table></div>
+  <h3>Dashing between covers</h3>
+  <p>While in cover, hold a move direction toward another cover and press the cover button. The character sprints to the nearest free slot in that direction and settles into it. With no direction held, or no slot that qualifies, the button leaves cover.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>DashRange</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Furthest slot a dash can reach (800 cm)</td></tr>
+    <tr><td><code>DashMinDistance</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Slots nearer than this are ignored, so neighbours on the same wall are walked to instead (250 cm)</td></tr>
+    <tr><td><code>DashMinDot</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>How closely the slot must line up with the held direction. 1 is dead ahead, 0.5 allows 60° to either side.</td></tr>
+    <tr><td><code>DashArriveDistance</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Distance from the slot at which the sprint ends and the character slows to settle (280 cm)</td></tr>
+    <tr><td><code>DashArriveSpeed</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Speed the character is slowed to when the sprint ends (300 cm per second)</td></tr>
+  </table></div>
+  <p>A slot qualifies when it is unclaimed and a straight line from the character to its stand location is clear.</p>
+
   <h3>Peeking</h3>
   <p>Aiming from a cover pose plays a peek: the character steps out of cover, aims and fires as normal, and steps back in when it stops aiming. Low cover stands up over the top. High cover steps around the right edge, or the left edge at a slot that only peeks left. The player's <code>AC_Cover</code> and the enemy task <code>STT_PeekAndFire</code> both ask for it with the <code>SetCoverPeek</code> message. The step itself is on <code>BP_BaseCombatCharacter</code>, which moves the character by the offset while the animation plays.</p>
   <div class="tw"><table>
@@ -920,6 +932,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Jump</td><td><code>IA_Jump</code></td><td>Space</td><td>Bottom face button (A / Cross)</td></tr>
     <tr><td>Vault and climb</td><td><code>IA_Traverse</code></td><td>Space</td><td>Bottom face button (A / Cross)</td></tr>
     <tr><td>Take or leave cover</td><td><code>IA_Cover</code></td><td>Q</td><td>none</td></tr>
+    <tr><td>Dash to another cover</td><td><code>IA_Cover</code> while in cover, with a move direction held</td><td>Q</td><td>none</td></tr>
     <tr><td>Takedown</td><td><code>IA_Takedown</code></td><td>F</td><td>Right stick click</td></tr>
     <tr><td>Throw distraction (hold to aim, release to throw)</td><td><code>IA_Throw</code></td><td>G</td><td>D-pad up</td></tr>
     <tr><td>Pause</td><td><code>IA_Pause</code></td><td>P, Tab</td><td>Start</td></tr>
@@ -943,16 +956,17 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="gym">
   <h2>Test gym</h2>
-  <p><code>/Game/Levels/L_TestGym</code> has seven walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
+  <p><code>/Game/Levels/L_TestGym</code> has eight walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb</td></tr>
-    <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, vault over low cover</td></tr>
+    <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
     <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
     <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
+    <tr><td>8 · Vault and climb course</td><td>A thin and a thick 1 m wall side by side, three 0.75 m hurdles in a row, 1 m / 2 m / 3 m steps ending in a drop, a 2.5 m wall to climb and cross, and a 1.25 m table with a step down</td></tr>
   </table></div>
 </section>
 
