@@ -181,7 +181,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_CoverSlot</code></td></tr>
     <tr><td><code>ThirdPersonKit</code></td><td>Art and audio: weapon meshes (<code>Meshes</code>), sound cues (<code>Audio</code>), particle effects (<code>Particles</code>) and their materials and textures</td></tr>
     <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
-    <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_HUD</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
+    <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_Game</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
     <tr><td><code>/Game/Blueprints</code></td><td>Epic's sample: <code>BP_PlayerController</code> (the player controller: handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>AC_TraversalLogic</code> (vault and climb)</td></tr>
     <tr><td><code>/Game/Levels</code></td><td><code>L_CoverArena</code> (play space), <code>L_TestGym</code> (one lane per mechanic)</td></tr>
   </table></div>
@@ -208,6 +208,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>HeldMesh</code></td><td class="ty">Static Mesh (Soft Reference)</td><td>Mesh shown in the hand</td><td><code>SM_Revolver</code></td><td><code>SM_Pistol</code></td></tr>
     <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
     <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Upper-body fire and aim animations</td><td colspan="2">per rig</td></tr>
+    <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Rev</code></td><td><code>AS_ReloadPistol_02</code></td></tr>
     <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played at the hit point</td><td colspan="2">shared</td></tr>
     <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
     <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Extra rotation, position and scale of the held mesh in the hand. Use it when a mesh sits wrong in the grip.</td><td colspan="2">none</td></tr>
@@ -298,13 +299,13 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h3>Events to listen to</h3>
   <div class="tw"><table>
     <tr><th>Dispatcher on the weapon</th><th>Fires when</th><th>Used by</th></tr>
-    <tr><td><code>OnAmmoChanged(NewAmmo, MagazineSize)</code></td><td>A round is used or a reload ends</td><td><code>WBP_HUD</code> ammo counter</td></tr>
-    <tr><td><code>OnReloadStarted(Duration)</code></td><td>A reload begins</td><td>HUD, enemy reload state</td></tr>
+    <tr><td><code>OnAmmoChanged(NewAmmo, MagazineSize)</code></td><td>A round is used or a reload ends</td><td><code>WBP_Game</code> ammo counter</td></tr>
+    <tr><td><code>OnReloadStarted(Duration)</code></td><td>A reload begins</td><td>HUD, enemy reload state, the character's reload animation</td></tr>
     <tr><td><code>OnFired</code></td><td>A shot leaves the weapon</td><td>Character aim hold and fire pose</td></tr>
     <tr><td><code>OnHitConfirmed(IsKilled)</code></td><td>A hostile was hit</td><td>Hit feedback</td></tr>
     <tr><td><code>OnDamageDealt(Target, Amount, HitLocation, IsWeakPoint)</code></td><td>Damage was applied</td><td>Floating damage numbers</td></tr>
   </table></div>
-  <div class="tip">To reach a character's weapon from another Blueprint, call the interface message <code>GetWeapon</code> on <code>BPI_Combatant</code>. To read its ammo, call <code>GetAmmo</code>, <code>IsAmmoEmpty</code> or <code>IsReloading</code> on the weapon; they work for every kind of weapon, and a melee weapon reports 0 / 0, never empty. <code>WBP_HUD</code> hides the ammo counter when the magazine size is 0.</div>
+  <div class="tip">To reach a character's weapon from another Blueprint, call the interface message <code>GetWeapon</code> on <code>BPI_Combatant</code>. To read its ammo, call <code>GetAmmo</code>, <code>IsAmmoEmpty</code> or <code>IsReloading</code> on the weapon; they work for every kind of weapon, and a melee weapon reports 0 / 0, never empty. <code>WBP_Game</code> hides the ammo counter when the magazine size is 0.</div>
   <p>Muzzle position comes from <code>MuzzleSocket</code> (default <code>FX_Gun_Barrel</code>). Enemies override it to <code>Muzzle_R</code> and set <code>IsFiringFromEyes</code> in <code>BP_BaseEnemy.SetupCombat</code>, so their shots are traced from eye height and are not blocked by the cover they lean over.</p>
 </section>
 
@@ -313,7 +314,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <ol class="steps">
     <li><b>Pick the base.</b> Instant hit: <code>BP_BaseHitScanWeapon</code>. Visible, travelling shot: <code>BP_BaseProjectileWeapon</code>. Close-range swing: <code>BP_BaseMeleeWeapon</code>.</li>
     <li><b>Create the class.</b> In <code>CoverShooter/Weapons</code>, right-click the base → <i>Create Child Blueprint Class</i>. Name it <code>BP_Weapon_YourName</code>.</li>
-    <li><b>Add the row.</b> Open <code>DT_Weapons</code>, add a row (the row name is the weapon's id, for example <code>Shotgun</code>). Set <code>WeaponClass</code> to the class from step 2 and fill in the stats, <code>HeldMesh</code>, <code>FireAnim</code>, <code>AimAnim</code>, <code>ImpactFX</code> and <code>FireSound</code>. If the mesh sits wrong in the hand, turn or move it with <code>HeldMeshOffset</code>.</li>
+    <li><b>Add the row.</b> Open <code>DT_Weapons</code>, add a row (the row name is the weapon's id, for example <code>Shotgun</code>). Set <code>WeaponClass</code> to the class from step 2 and fill in the stats, <code>HeldMesh</code>, <code>FireAnim</code>, <code>AimAnim</code>, <code>ReloadAnim</code>, <code>ImpactFX</code> and <code>FireSound</code>. If the mesh sits wrong in the hand, turn or move it with <code>HeldMeshOffset</code>.</li>
     <li><b>Point the class at its row.</b> In the new Blueprint's Class Defaults set <code>WeaponRow</code> to the row name.</li>
     <li><b>Melee weapons only.</b> <code>Range</code> is the reach in cm (around 200) and <code>FireInterval</code> the time between swings. The ammo, spread, falloff and projectile columns are ignored. Set a small <code>NoiseRange</code>.</li>
     <li><b>Projectile weapons only.</b> Set <code>ProjectileClass</code> and <code>ProjectileSpeed</code> on the row. For a different-looking or different-behaving shot, make a child of <code>BP_BaseProjectile</code> and use that class.</li>
@@ -580,7 +581,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><a href="#takedown">Takedown</a></td><td>Silent kill from behind</td><td><code>AC_Stealth</code></td></tr>
     <tr><td><a href="#distraction">Distraction throw</a></td><td>Thrown object that draws one enemy away</td><td><code>AC_Stealth</code>, <code>BP_Distraction</code>, <code>BP_ThrowArc</code></td></tr>
     <tr><td><a href="#bodies">Bodies and CheckOnAlly</a></td><td>Enemies finding dead squad mates and raising the alarm</td><td><code>BP_SquadDirector</code>, <code>AC_EnemyBrain</code></td></tr>
-    <tr><td><a href="#feedback">Stealth feedback on the HUD</a></td><td>Awareness markers and threat arrow</td><td><code>WBP_HUD</code>, <code>WBP_AwarenessMarker</code></td></tr>
+    <tr><td><a href="#feedback">Stealth feedback on the HUD</a></td><td>Awareness markers and threat arrow</td><td><code>WBP_Game</code>, <code>WBP_AwarenessMarker</code></td></tr>
   </table></div>
   <p>All stealth tuning is in <code>DT_Stealth</code>, row <code>Default</code>. Enemy states used by stealth (Suspicious, Investigate, InvestigateBody, CheckOnAlly, Search, ReturnToPost) are listed under <a href="#states">States</a>.</p>
 </section>
@@ -668,12 +669,14 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
     <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
     <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AM_Takedown_BackCombo</code></td></tr>
+    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackCombo</code></td></tr>
     <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
     <tr><td><code>ThrowMontage</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AM_Throw_RightHand</code></td></tr>
     <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
     <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
     <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
   </table></div>
+  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowMontage</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code> and <code>MuzzleFX</code> are soft references: the asset is loaded the first time it plays.</p>
   <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
 
   <h3>Animations from the kit</h3>
@@ -681,7 +684,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Animation plays on</th><th>Skeleton it needs</th><th>Convert with</th></tr>
     <tr><td>The character: <code>TakedownMontage</code>, <code>ThrowMontage</code>, <code>CallOutMontage</code>, and weapon animations of enemies</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
-    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of the player's weapons</td><td><code>Revenant_Skeleton</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_Revenant</code></td></tr>
+    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons</td><td><code>Revenant_Skeleton</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_Revenant</code></td></tr>
   </table></div>
   <ol>
     <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
@@ -689,6 +692,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li>For a player weapon animation, retarget the result again with <code>RTG_UEFN_to_Revenant</code>.</li>
     <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
     <li>Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the takedown animation's length.</li>
+    <li>A takedown is a pair: the attacker's animation goes in <code>TakedownMontage</code> and the victim's in <code>TakedownVictimMontage</code>. The attacker is moved to stand <code>TakedownPairDistance</code> behind the victim, facing the same way, before both play. Set that distance to the gap the pair was animated with. The attacker's animation moves the character with root motion.</li>
   </ol>
   <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on for a character whose look is a separate mesh with its own skeleton (<code>BP_Player</code>), off to play them on the character's own mesh.</p>
   <div class="note">Jumps and drops make landing noise. Vaults and climbs do not.</div>
@@ -696,15 +700,16 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="takedown">
   <h2>Takedown</h2>
-  <p><code>AC_Stealth</code> is a component that the player controller, <code>BP_PlayerController</code>, adds to the player pawn in <code>SetupPawn</code>. Ten times a second it looks for a character that can be taken down; when there is one, <code>WBP_HUD</code> shows <b>[F] Takedown</b> in place of the cover prompt.</p>
+  <p><code>AC_Stealth</code> is a component that the player controller, <code>BP_PlayerController</code>, adds to the player pawn in <code>SetupPawn</code>. Ten times a second it looks for a character that can be taken down; when there is one, <code>WBP_Game</code> shows <b>[F] Takedown</b> in place of the cover prompt.</p>
   <div class="tw"><table>
     <tr><th>Rule</th><th>Value</th><th>Where</th></tr>
     <tr><td>Distance to the victim</td><td class="n">up to 150 cm</td><td><code>TakedownRange</code> in <code>DT_Stealth</code></td></tr>
     <tr><td>Player must be behind the victim</td><td class="n">within 60° of straight behind</td><td><code>TakedownHalfAngle</code></td></tr>
-    <tr><td>Player is locked in place for</td><td class="n">2.6 s</td><td><code>TakedownTime</code></td></tr>
+    <tr><td>Player's input is locked for</td><td class="n">2.6 s</td><td><code>TakedownTime</code></td></tr>
+    <tr><td>Attacker starts this far behind the victim</td><td class="n">110 cm</td><td><code>TakedownPairDistance</code> on <code>AC_Stealth</code></td></tr>
     <tr><td>Victim's state</td><td>Unaware or suspicious. Not investigating, checking on an ally or in combat.</td><td><code>CanBeTakenDown</code> on <code>BP_BaseEnemy</code></td></tr>
   </table></div>
-  <div class="flow"><span><code>IA_Takedown</code></span><i>→</i><span><code>AC_Stealth.TryTakedown</code></span><i>→</i><span>Victim's <code>ReceiveTakedown</code> via <code>BPI_Combatant</code></span><i>→</i><span><code>AC_Health</code> kills it</span><i>→</i><span>Movement returns after <code>TakedownTime</code></span></div>
+  <div class="flow"><span><code>IA_Takedown</code></span><i>→</i><span><code>AC_Stealth.TryTakedown</code></span><i>→</i><span>Victim's <code>ReceiveTakedown</code> via <code>BPI_Combatant</code></span><i>→</i><span><code>AC_Health</code> kills it</span><i>→</i><span>Input returns after <code>TakedownTime</code></span></div>
   <p>The kill makes no noise and a dead enemy cannot finish a call-out, so the rest of the squad stays unaware. The body stays where it falls and can be found (see <a href="#bodies">Bodies</a>). To let a different kind of unit be taken down, or never be, override <code>CanBeTakenDown</code> on its class. Dispatchers on the component: <code>OnTakedownAvailable(IsAvailable)</code> and <code>OnTakedown</code>.</p>
 </section>
 
@@ -719,7 +724,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">1500 cm</td></tr>
     <tr><td><code>DistractionThrowSpeed</code></td><td class="ty">Float</td><td>Launch speed; higher throws further</td><td class="n">1400 cm/s</td></tr>
   </table></div>
-  <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>RefillDistractions</code> sets it back to <code>DistractionCarry</code>; <code>BP_PlayerController</code> calls it when a checkpoint is reached. <code>OnDistractionChanged(Count)</code> fires after each throw and each refill, and <code>WBP_HUD</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
+  <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>RefillDistractions</code> sets it back to <code>DistractionCarry</code>; <code>BP_PlayerController</code> calls it when a checkpoint is reached. <code>OnDistractionChanged(Count)</code> fires after each throw and each refill, and <code>WBP_Game</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
 </section>
 
 <section id="bodies">
@@ -731,7 +736,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <p>The alarm is only raised when the crouch finishes. <b>Kill the finder first and nobody is told</b>; his body becomes a second unfound body. After the alarm the squad looks around and, finding nothing, returns to post.</p>
   <h3>CheckOnAlly (off by default)</h3>
   <p>With this on, the director runs a radio check every <code>RadioCheckInterval</code> seconds. For each unfound body it sends the nearest free enemy, who says "Report in. ...Going to check." and walks to where that squad mate died. Seeing the body on the way starts InvestigateBody. A check that ends without finding the body makes the squad Cautious. If he cannot find a path he gives up after a few seconds and the next check sends someone else; the same enemy is not asked again for 60 s.</p>
-  <div class="tip"><b>To turn it on:</b> select the <code>BP_SquadDirector</code> in the level and tick <code>IsCheckOnAllyEnabled</code>. To make it the default for every level, tick it in the Blueprint's Class Defaults instead. With it off, a body is only discovered by an enemy who sees it.</div>
+  <div class="tip"><b>To turn it on:</b> open <code>BP_SquadDirector</code> and tick <code>IsCheckOnAllyEnabled</code> in Class Defaults. With it off, a body is only discovered by an enemy who sees it.</div>
   <div class="tw"><table>
     <tr><th>Setting</th><th>Where</th><th>Effect</th><th>Default</th></tr>
     <tr><td><code>IsCheckOnAllyEnabled</code></td><td><code>BP_SquadDirector</code></td><td>Radio checks and the CheckOnAlly state</td><td>off</td></tr>
@@ -746,7 +751,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="feedback">
   <h2>Stealth feedback on the HUD</h2>
-  <p><code>WBP_HUD</code> shows two things, both read from the level's <code>BP_SquadDirector</code>. Each has its own switch on <code>WBP_HUD</code>.</p>
+  <p><code>WBP_Game</code> shows two things, both read from the level's <code>BP_SquadDirector</code>. Each has its own switch on <code>WBP_Game</code>.</p>
   <div class="tw"><table>
     <tr><th>Element</th><th>What the player sees</th><th>Switch</th></tr>
     <tr><td>Awareness marker</td><td>A "?" and a bar above an enemy that is noticing someone. The bar is that enemy's awareness. It turns to a full bar when the enemy investigates or searches, and to "!" in combat.</td><td><code>CanShowAwarenessMarkers</code></td></tr>
@@ -754,14 +759,14 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   </table></div>
   <div class="tw"><table>
     <tr><th>Setting</th><th>Type</th><th>Where</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>MarkerHeight</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Height of the marker above the enemy's centre</td><td class="n">115 cm</td></tr>
-    <tr><td><code>ThreatArrowRadius</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Distance of the arrow from the crosshair, in screen units</td><td class="n">70</td></tr>
-    <tr><td><code>ThreatSampleInterval</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>How often the fastest-rising enemy is worked out</td><td class="n">0.2 s</td></tr>
-    <tr><td><code>MinRisingRate</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Awareness must rise at least this fast, per second, for the arrow to show</td><td class="n">2</td></tr>
+    <tr><td><code>MarkerHeight</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Height of the marker above the enemy's centre</td><td class="n">115 cm</td></tr>
+    <tr><td><code>ThreatArrowRadius</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Distance of the arrow from the crosshair, in screen units</td><td class="n">70</td></tr>
+    <tr><td><code>ThreatSampleInterval</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>How often the fastest-rising enemy is worked out</td><td class="n">0.2 s</td></tr>
+    <tr><td><code>MinRisingRate</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Awareness must rise at least this fast, per second, for the arrow to show</td><td class="n">2</td></tr>
     <tr><td><code>SuspiciousColor</code>, <code>InvestigatingColor</code>, <code>CombatColor</code></td><td class="ty">Linear Color</td><td><code>WBP_AwarenessMarker</code></td><td>Bar colour at each stage</td><td>yellow, orange, red</td></tr>
   </table></div>
   <h3>Restyle it</h3>
-  <p>Open <code>WBP_AwarenessMarker</code> and change the <code>Icon</code> text block and the <code>Fill</code> progress bar. In <code>WBP_HUD</code>, <code>ThreatArrow</code> is a plain text block: change its font, size or text. Markers are created inside the <code>MarkerLayer</code> canvas, one per squad member, and reused.</p>
+  <p>Open <code>WBP_AwarenessMarker</code> and change the <code>Icon</code> text block and the <code>Fill</code> progress bar. In <code>WBP_Game</code>, <code>ThreatArrow</code> is a plain text block: change its font, size or text. Markers are created inside the <code>MarkerLayer</code> canvas, one per squad member, and reused.</p>
   <h3>Where the data comes from</h3>
   <div class="tw"><table>
     <tr><th>Function</th><th>On</th><th>Returns</th></tr>
@@ -776,7 +781,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h2>Checkpoints, HUD and damage numbers</h2>
   <ul>
     <li><b>Checkpoints.</b> <code>BP_Checkpoint</code> has a trigger volume and a <code>SpawnPoint</code>. When the player walks in, it activates once and raises <code>OnReached</code>; the player respawns at the latest one, and reaching one refills the player's distractions. <code>Order</code> numbers them. The trigger does not block shots.</li>
-    <li><b>HUD.</b> <code>HUD_CoverShooter</code> is the game mode's HUD class. It creates the widgets and is the only thing other Blueprints talk to: <code>BindToPawn</code>, <code>RefreshWeapon(InPawn)</code> after a weapon switch, <code>ShowNotice(Message)</code>, <code>ShowEndScreen(Title)</code>, <code>TogglePause</code>. Reach it with Get HUD on the player controller. <code>WBP_HUD</code> binds to the player weapon's <code>OnAmmoChanged</code> and <code>OnReloadStarted</code>, to health, to cover and to <code>AC_Stealth</code>, and draws the <a href="#feedback">stealth feedback</a>. A new weapon needs no HUD work.</li>
+    <li><b>HUD.</b> <code>HUD_CoverShooter</code> is the game mode's HUD class. It creates the widgets and is the only thing other Blueprints talk to: <code>BindToPawn</code>, <code>RefreshWeapon(InPawn)</code> after a weapon switch, <code>ShowNotice(Message)</code>, <code>ShowEndScreen(Title)</code>, <code>TogglePause</code>. Reach it with Get HUD on the player controller. <code>WBP_Game</code> binds to the player weapon's <code>OnAmmoChanged</code> and <code>OnReloadStarted</code>, to health, to cover and to <code>AC_Stealth</code>, and draws the <a href="#feedback">stealth feedback</a>. A new weapon needs no HUD work.</li>
     <li><b>Damage numbers.</b> <code>BP_DamageNumber</code> spawns from the weapon's <code>OnDamageDealt</code> when the shooter's character row has <code>HasDamageNumbers</code> on. Weak-point hits are styled differently.</li>
   </ul>
 </section>
