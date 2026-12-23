@@ -377,6 +377,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>PlayUpperBodyAnim(Anim, PlayRate)</code></td><td>Play an animation on the upper body while the legs keep moving</td></tr>
     <tr><td><code>PlayFullBodyAnim(Anim, PlayRate)</code> → <code>HasPlayed</code></td><td>Play an animation on the whole body of the look, feet included</td></tr>
     <tr><td><code>SetCoverPose(IsInCover, IsLow, IsLeft)</code></td><td>Show or clear the cover pose. <code>IsLow</code> picks the crouched set, <code>IsLeft</code> the left-edge idle.</td></tr>
+    <tr><td><code>SetCoverPeek(IsPeeking)</code></td><td>Step out of the cover pose to shoot, or step back in. Returns <code>HasPeeked</code>, false when the character is not in a cover pose.</td></tr>
     <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
     <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
     <tr><td><code>TraverseObstacle(Destination, Link)</code></td><td>Asked by a traversal link to vault or climb</td></tr>
@@ -575,7 +576,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>ClaimedBy</code></td><td>Set at runtime. A claimed slot is skipped by everyone else.</td></tr>
   </table></div>
   <h3>Cover poses</h3>
-  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it aims, moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
+  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
   <div class="tw"><table>
     <tr><th>Variable</th><th>Type</th><th>Shows when</th></tr>
     <tr><td><code>CoverIdleLowRightAnim</code>, <code>CoverIdleLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at low cover. Left is used at a slot that only peeks left.</td></tr>
@@ -586,6 +587,25 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverSlot</code></td><td class="ty">Name</td><td>Animation slot the poses play in (<code>CoverBody</code>)</td></tr>
   </table></div>
   <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
+  <h3>Peeking</h3>
+  <p>Aiming from a cover pose plays a peek: the character steps out of cover, aims and fires as normal, and steps back in when it stops aiming. Low cover stands up over the top. High cover steps around the right edge, or the left edge at a slot that only peeks left. The player's <code>AC_Cover</code> and the enemy task <code>STT_PeekAndFire</code> both ask for it with the <code>SetCoverPeek</code> message. The step itself is on <code>BP_BaseCombatCharacter</code>, which moves the character by the offset while the animation plays.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>CoverPeekLowRightStartAnim</code>, <code>CoverPeekLowRightEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Stand up out of low cover, and drop back</td></tr>
+    <tr><td><code>CoverPeekLowLeftStartAnim</code>, <code>CoverPeekLowLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>The same at a low slot that only peeks left</td></tr>
+    <tr><td><code>CoverPeekHighRightStartAnim</code>, <code>CoverPeekHighRightEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the right edge of high cover, and back</td></tr>
+    <tr><td><code>CoverPeekHighLeftStartAnim</code>, <code>CoverPeekHighLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the left edge of high cover, and back</td></tr>
+    <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
+    <tr><td><code>CoverPeekHighRightOffset</code>, <code>CoverPeekHighLeftOffset</code></td><td class="ty">Vector</td><td>How far the character moves around each edge of high cover</td></tr>
+    <tr><td><code>CoverPeekPlayRate</code></td><td class="ty">Float</td><td>Speed of the step out and back (1.0)</td></tr>
+    <tr><td><code>CoverArmsAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Pistol hold laid over the arms during high-cover idles and every peek step</td></tr>
+    <tr><td><code>CoverArmsSlot</code></td><td class="ty">Name</td><td>Animation slot the pistol hold plays in (<code>CoverArms</code>)</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Change how far a peek steps.</b> Edit the offsets in Class Defaults of <code>BP_Player</code> or <code>BP_BaseEnemy</code>. Keep an offset close to the distance the animation's feet travel, or the feet slide.</li>
+    <li><b>Swap a peek animation.</b> A Start animation begins in the cover idle and ends standing at the character's centre. An End animation is the reverse. Movement has to be on the pelvis.</li>
+    <li><b>Make another weapon type hold correctly in cover.</b> Set <code>CoverArmsAnim</code> to that weapon's idle hold.</li>
+  </ul>
   <p>Enemies choose slots with environment queries. All use the generator <code>EQG_CoverSlots</code> (every unclaimed slot in range) and the context <code>EQC_Target</code> (the current target).</p>
   <div class="tw"><table>
     <tr><th>Query</th><th>Picks</th></tr>
@@ -734,7 +754,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>FullBody</code></td><td>Whole body, over every other layer</td><td><code>TakedownAnim</code>, <code>TakedownVictimAnim</code></td><td><code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>UpperBody</code></td><td>Both arms in <code>ABP_LookUpperBody</code>, right arm in <code>ABP_Revenant</code></td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>CoverBody</code></td><td>Whole body, under the upper-body layer</td><td>Cover pose animations</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>CoverArms</code></td><td>Both arms, over <code>CoverBody</code></td><td><code>CoverArmsAnim</code></td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>CoverBody</code></td><td>Whole body, under the upper-body layer</td><td>Cover pose and peek animations</td><td><code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td><code>TakedownVictimMontage</code>, call-out, enemy fire and aim</td><td>The body</td></tr>
   </table></div>
   <ul>
