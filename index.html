@@ -176,7 +176,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/Weapons</code></td><td>Weapon base classes, the four weapon components, concrete weapons, the projectile, held meshes</td></tr>
     <tr><td><code>CoverShooter/Characters</code></td><td><code>BP_BaseCombatCharacter</code>, <code>BP_Player</code>, interface <code>BPI_Combatant</code></td></tr>
     <tr><td><code>CoverShooter/Components</code></td><td><code>AC_Health</code>, <code>AC_Cover</code> (player cover), <code>AC_Stealth</code> (player takedown and distraction throw)</td></tr>
-    <tr><td><code>CoverShooter/AI</code></td><td><code>BP_BaseEnemy</code>, <code>BP_BaseEnemyController</code>, <code>AC_EnemyBrain</code>, <code>ST_Enemy_Combat</code>, <code>BP_SquadDirector</code>, <code>BP_PatrolPath</code>, <code>BP_TraversalLink</code></td></tr>
+    <tr><td><code>CoverShooter/AI</code></td><td><code>BP_BaseEnemy</code>, <code>BP_BaseEnemyController</code>, <code>BP_MeleeEnemy</code>, <code>AC_EnemyBrain</code>, <code>ST_Enemy</code>, <code>ST_Combat_Shooter</code>, <code>ST_Combat_Melee</code>, <code>BP_SquadDirector</code>, <code>BP_PatrolPath</code>, <code>BP_TraversalLink</code></td></tr>
     <tr><td><code>CoverShooter/AI/Tasks</code></td><td>State tree tasks (<code>STT_*</code>) and the condition <code>STC_BrainFlag</code></td></tr>
     <tr><td><code>CoverShooter/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
     <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
@@ -404,6 +404,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><b>Different look.</b> Change <code>LookClass</code> or the mesh, then fix the rig details for that skeleton: <code>HandSocketR/L</code>, <code>GripOffsetR/L</code>, and the weapon's muzzle socket in the <code>SetupCombat</code> override. Same skeleton: nothing to change.</li>
     <li><b>Different weapon.</b> Set <code>WeaponRow</code> on the character row. Make sure the weapon row's <code>FireAnim</code> and <code>AimAnim</code> suit the unit's skeleton.</li>
     <li><b>Place it.</b> Drag it into a level that has a nav mesh, cover slots and a <code>BP_SquadDirector</code>. Optionally assign a <code>PatrolPath</code> on the instance.</li>
+    <li><b>Different way of fighting.</b> Set <code>CombatTree</code> in Class Defaults (see <a href="#combat-trees">Combat trees</a>). <code>BP_MeleeEnemy</code> is an example: row <code>MeleeEnemy</code>, weapon row <code>Baton</code>, tree <code>ST_Combat_Melee</code>.</li>
     <li><b>Test.</b> In <code>L_TestGym</code>: it should stand idle or patrol, notice you through the awareness meter, take cover, shoot, and die at the health you set.</li>
   </ol>
   <h3>Target dummy</h3>
@@ -418,7 +419,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><th>Piece</th><th>Job</th></tr>
     <tr><td><code>BP_BaseEnemyController</code></td><td>AI controller. Runs perception (sight, hearing, damage) and the state tree.</td></tr>
     <tr><td><code>AC_EnemyBrain</code></td><td>The enemy's memory. Turns perception into plain boolean flags and values, keeps the list of known hostiles and picks the best target, runs the awareness meter, claims cover slots, and fires the weapon (<code>TryFire</code>, <code>FireAtTarget</code>).</td></tr>
-    <tr><td><code>ST_Enemy_Combat</code></td><td>The state tree. Decides which state is active by reading brain flags.</td></tr>
+    <tr><td><code>ST_Enemy</code></td><td>The state tree every enemy runs. Decides which state is active by reading brain flags. Its Combat state is a slot filled by a combat tree.</td></tr>
+    <tr><td><code>ST_Combat_Shooter</code></td><td>Combat tree for enemies with guns: cover, peeking, flanking, advancing, retreating, firing from the open.</td></tr>
+    <tr><td><code>ST_Combat_Melee</code></td><td>Combat tree for melee enemies: chase and attack.</td></tr>
     <tr><td><code>STT_*</code> tasks</td><td>One Blueprint per behaviour. A task does the work of a state: move, aim, shoot, wait.</td></tr>
     <tr><td><code>STC_BrainFlag</code></td><td>The one condition used on transitions. Set <code>Flag</code> to a brain variable name and tick <code>IsInverted</code> for "not".</td></tr>
   </table></div>
@@ -517,6 +520,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;PeekAndShoot</td><td><code>STT_PeekAndFire</code></td><td>With a token: leans out, aims, fires a burst, returns</td><td>Burst finishes</td></tr>
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Hunker</td><td><code>STT_Hunker</code></td><td>Stays down: no token, or suppressed</td><td>Timer finishes</td></tr>
     <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available, or standing ground: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open. An enemy standing ground with a line of sight stays where it is.</td><td>Burst finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;Chase (melee)</td><td><code>STT_MeleeChase</code></td><td>Sprints at the target until it is within <code>ReachFraction</code> of the weapon's <code>Range</code>. Gives up and starts again after <code>ChaseTimeout</code> (6 s).</td><td>In reach → Attack</td></tr>
+    <tr><td>&nbsp;&nbsp;Attack (melee)</td><td><code>STT_MeleeAttack</code></td><td>Stops, takes a token from the director, swings after <code>WindUpTime</code> (0.25 s), then recovers for <code>RecoverTime</code> (1.1 s). Without a token it waits <code>TokenWaitTime</code> (1.5 s).</td><td>Finishes → Chase</td></tr>
     <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: goes to the last known location, then every 4 s moves to a new point, alternating cover slots within <code>SearchSlotRadius</code> and points from <code>EQS_SearchPoints</code>. The director gives each point to one enemy only. Lasts <code>SearchTime</code> (25 s).</td><td>Target seen → Combat. Search ends → ReturnToPost, Cautious.</td></tr>
     <tr><td><span class="st">InvestigateBody</span></td><td><code>STT_InvestigateBody</code></td><td>Has seen a dead squad mate: says "Man down!", runs to the body, crouches over it for 2 s, then raises the alarm</td><td>Alarm raised → Investigate (looks around). Gains a target → Combat.</td></tr>
     <tr><td><span class="st">Investigate</span></td><td><code>STT_Investigate</code></td><td>Goes to a noise, or to where a hostile was seen once awareness passes the investigate level, weapon raised. Runs for a gunshot or a squad call-out, walks otherwise. On arrival it turns to face three points around the spot, 1.5 s each (<code>EQS_InvestigatePoints</code>).</td><td>Awareness fills → Combat. Look-around done, or 20 s passed → ReturnToPost.</td></tr>
@@ -530,9 +535,17 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <ol>
     <li>Duplicate the closest <code>STT_*</code> task in <code>AI/Tasks</code> and change what it does. Tasks get the enemy as <code>Actor</code> and find the brain with Get Component By Class.</li>
     <li>If the state needs a new trigger, add a boolean to <code>AC_EnemyBrain</code> and set it where the fact becomes true.</li>
-    <li>In <code>ST_Enemy_Combat</code>, add the state at the right priority, add the task, and add an enter condition or transition using <code>STC_BrainFlag</code> with your flag's name.</li>
+    <li>In <code>ST_Enemy</code> (or in a combat tree for a fighting state), add the state at the right priority, add the task, and add an enter condition or transition using <code>STC_BrainFlag</code> with your flag's name.</li>
     <li>Add a transition out (usually <i>On State Completed → Root</i> or to its parent) so the tree re-evaluates.</li>
     <li>Compile the state tree and save.</li>
+  </ol>
+<h3 id="combat-trees">Combat trees</h3>
+  <p>Everything outside combat (patrol, suspicion, investigating, searching, bodies, hit reactions, death) is in <code>ST_Enemy</code> and is the same for every enemy. The Combat state in <code>ST_Enemy</code> carries the gameplay tag <code>AI.Combat</code> and runs a separate tree. Which tree is set per enemy Blueprint: <code>CombatTree</code> in Class Defaults. <code>BP_BaseEnemy</code> uses <code>ST_Combat_Shooter</code>; <code>BP_MeleeEnemy</code> uses <code>ST_Combat_Melee</code>. The states from Retreat to OpenFire in the table above are in <code>ST_Combat_Shooter</code>; Chase and Attack are in <code>ST_Combat_Melee</code>.</p>
+  <p>To give an enemy a new way of fighting:</p>
+  <ol>
+    <li>Duplicate <code>ST_Combat_Melee</code> and rename it.</li>
+    <li>Keep the top state with <code>STT_CombatFocus</code>, and replace Chase and Attack with your own states and tasks.</li>
+    <li>On the enemy Blueprint, set <code>CombatTree</code> to the new tree.</li>
   </ol>
 </section>
 
@@ -1051,7 +1064,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
-    <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
+    <tr><td>5 · Combat</td><td>Three enemies with cover and one melee enemy, for a full fight</td></tr>
     <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
     <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
     <tr><td>8 · Enemy spawners</td><td>Six rooms, one <code>BP_EnemySpawner</code> per spawn condition: level start, trigger volume, alert level, spawner cleared, timer, and a <code>BP_SpawnerSwitch</code> for manual</td></tr>
