@@ -207,7 +207,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>MinDamageScale</code></td><td class="ty">Float</td><td>Damage multiplier at and past <code>FalloffEnd</code></td><td class="n">0.4</td><td class="n">0.4</td></tr>
     <tr><td><code>HeldMesh</code></td><td class="ty">Static Mesh (Soft Reference)</td><td>Mesh shown in the hand</td><td><code>SM_Revolver</code></td><td><code>SM_Pistol</code></td></tr>
     <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
-    <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Upper-body fire and aim animations</td><td colspan="2">per rig</td></tr>
+    <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Fire and aim animations, on the skeleton of the holder's look</td><td><code>AS_RecoilRevolver_01_Manny</code>, <code>AS_PistolGameAimPose_01_Manny</code></td><td><code>A_PistolFire_Additive</code>, <code>A_PistolAim_Additive</code></td></tr>
     <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Manny</code></td><td><code>AS_ReloadPistol_02_Twin</code></td></tr>
     <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played at the hit point</td><td colspan="2">shared</td></tr>
     <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
@@ -250,6 +250,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Hands</td><td><code>hand_l</code>, <code>hand_r</code></td><td class="n">8</td><td class="n">1</td><td class="n">0.2</td></tr>
     <tr><td>Feet</td><td><code>foot_l</code>, <code>foot_r</code></td><td class="n">10</td><td class="n">1</td><td class="n">0.2</td></tr>
   </table></div>
+  <p>Shots are traced against the movement capsule and the look's own collision bodies, so a limb outside the capsule can be hit. A limb with no collision body on the look's Physics Asset can only be hit where it overlaps the capsule.</p>
   <p>To change a zone, edit the entries with that bone in the character's row. To add one, append the same position to all four arrays.</p>
 
   <h3><code>DT_Stealth</code>: detection tuning</h3>
@@ -393,6 +394,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><b>Place it.</b> Drag it into a level that has a nav mesh, cover slots and a <code>BP_SquadDirector</code>. Optionally assign a <code>PatrolPath</code> on the instance.</li>
     <li><b>Test.</b> In <code>L_TestGym</code>: it should stand idle or patrol, notice you through the awareness meter, take cover, shoot, and die at the health you set.</li>
   </ol>
+  <h3>Target dummy</h3>
+  <p><code>BP_TargetDummy</code> is a child of <code>BP_BaseCombatCharacter</code> with no AI: it stands still, takes hits and heals back. It reads the <code>TargetDummy</code> row of <code>DT_Characters</code>, which copies the <code>Enemy</code> row's team and hit zones with <code>MaxHealth</code> 100000, <code>RegenDelay</code> 0.5 and <code>RegenRate</code> 100000. Drag it into any level to test damage. To make it mimic another unit, copy that unit's hit zone arrays into the row and set <code>LookClass</code> on the Blueprint.</p>
   <h3>A new team</h3>
   <p>Open <code>EN_Team</code> and add an entry (for example <code>Raiders</code>), then pick it in the <code>Team</code> column of the row. Any two units on different teams treat each other as hostile, so a third team fights both the player and the existing enemies with no other change.</p>
 </section>
@@ -689,7 +692,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
     <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
   </table></div>
-  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code> and <code>MuzzleFX</code> are soft references: the asset is loaded the first time it plays.</p>
+  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code>, <code>MuzzleFX</code>, <code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code> and <code>ImpactSound</code> are soft references: the asset is loaded the first time it plays.</p>
   <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
 
   <h3>Animations from the kit</h3>
@@ -713,13 +716,13 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Slot</th><th>Moves</th><th>Used for</th><th>Animation Blueprint</th></tr>
     <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>UpperBody</code></td><td>Right arm</td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>UpperBody</code></td><td>Both arms in <code>ABP_LookUpperBody</code>, right arm in <code>ABP_Revenant</code></td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td>Takedown montages, call-out, enemy fire and aim</td><td>The body</td></tr>
   </table></div>
   <ul>
     <li><b>Play an upper-body animation.</b> Call <code>PlayUpperBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>UpperBodySlot</code> on the look, and falls back to the whole body when the character has no look.</li>
     <li><b>Full upper-body attack.</b> Tick <code>IsFireAnimFullUpperBody</code> on a weapon class to play its <code>FireAnim</code> through <code>PlayUpperBodyAnim</code>. It is on for <code>BP_BaseMeleeWeapon</code>.</li>
-    <li><b>Change the player's look.</b> Set <code>LookClass</code> on <code>BP_Player</code> to the look Blueprint, set that Blueprint's mesh to use <code>ABP_LookUpperBody</code> as its Anim Class, and point the player's weapon rows and <code>ThrowAnim</code> at animations on that mesh's skeleton. <code>BP_Manny</code> uses the <code>_Manny</code> animations and <code>A_Manny_PistolAim_R</code> / <code>A_Manny_PistolFire_R</code>; <code>BP_Revenant</code> uses the <code>_Rev</code> animations and <code>A_Rev_PistolAim_R</code> / <code>A_Rev_PistolFire_R</code>.</li>
+    <li><b>Change the player's look.</b> Set <code>LookClass</code> on <code>BP_Player</code> to the look Blueprint, set that Blueprint's mesh to use <code>ABP_LookUpperBody</code> as its Anim Class, and point the player's weapon rows and <code>ThrowAnim</code> at animations on that mesh's skeleton. <code>BP_Manny</code> uses the <code>_Manny</code> animations, with the two-handed <code>AS_PistolGameAimPose_01_Manny</code>, <code>AS_RecoilRevolver_01_Manny</code> and <code>AS_PistolRecoil_01_Manny</code> for aim and fire; <code>BP_Revenant</code> uses the <code>_Rev</code> animations and <code>A_Rev_PistolAim_R</code> / <code>A_Rev_PistolFire_R</code>.</li>
     <li><b>Change what a layer moves.</b> Open the animation Blueprint and change the bone on the Layered Blend Per Bone node: the layer moves that bone and everything below it.</li>
   </ul>
   <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on for a character whose look is a separate mesh with its own skeleton (<code>BP_Player</code>), off to play them on the character's own mesh.</p>
@@ -862,7 +865,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
     <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
-    <tr><td>7 · Weapons and weak points</td><td>Two guards facing away: hit zone multipliers on the damage numbers, weapon switching, reload, the suppressed pistol and the baton</td></tr>
+    <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
   </table></div>
 </section>
 
