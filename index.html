@@ -730,7 +730,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><th><code>DT_Stealth</code> columns</th><th>Type</th><th>Effect</th><th>Default</th></tr>
     <tr><td><code>BaseRate</code></td><td class="ty">Float</td><td>Awareness gained per second before factors</td><td class="n">72</td></tr>
     <tr><td><code>DecayDelay</code>, <code>DecayRate</code></td><td class="ty">Float</td><td>Seconds out of view before decay starts; points lost per second</td><td class="n">1 s, 12</td></tr>
-    <tr><td><code>SightRadius</code>, <code>SightHalfAngle</code></td><td class="ty">Float</td><td>How far and how wide an enemy sees</td><td class="n">3000 cm, 70°</td></tr>
+    <tr><td><code>SightRadius</code>, <code>SightHalfAngle</code></td><td class="ty">Float</td><td>How far and how wide an enemy sees, for filling the awareness meter</td><td class="n">1500 cm, 70°</td></tr>
     <tr><td><code>InnerConeHalfAngle</code>, <code>OuterConeFactor</code></td><td class="ty">Float</td><td>Inside the inner cone counts fully; outside it is scaled down</td><td class="n">30°, ×0.5</td></tr>
     <tr><td><code>NearDistance</code>/<code>NearFactor</code>, <code>MidDistance</code>/<code>MidFactor</code>, <code>FarFactor</code></td><td class="ty">Float</td><td>Distance bands</td><td class="n">&lt;500 ×2, &lt;1500 ×1, beyond ×0.35</td></tr>
     <tr><td><code>InstantDistance</code></td><td class="ty">Float</td><td>Closer than this is detected at once</td><td class="n">150 cm</td></tr>
@@ -739,6 +739,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>StillFactor</code>, <code>WalkFactor</code>, <code>RunFactor</code>, <code>SprintFactor</code></td><td class="ty">Float</td><td>Target's movement (bands set by <code>WalkSpeedMax</code> 250 and <code>RunSpeedMax</code> 550)</td><td class="n">×0.7, ×1, ×1.4, ×1.8</td></tr>
     <tr><td><code>ShadowFactor</code></td><td class="ty">Float</td><td>Target inside a <code>BP_ShadowVolume</code> (see <a href="#shadow">Shadow volumes</a>)</td><td class="n">×0.4</td></tr>
   </table></div>
+  <p>The sight sense that feeds the meter is on the AI Perception component of <code>BP_BaseEnemyController</code>, under Senses Config → AI Sight config: Sight Radius 1500 cm, Lose Sight Radius 2500 cm (a target already seen is kept out to this distance), Peripheral Vision Half Angle 70°. Keep Sight Radius and the half angle the same as <code>SightRadius</code> and <code>SightHalfAngle</code> in <code>DT_Stealth</code>.</p>
   <p>Gunshots report a noise event, which sets <code>HasHeardNoise</code> and sends unaware enemies running to Investigate. Being shot puts an enemy straight into combat against the attacker. To watch the meter in play, turn on <code>IsAwarenessDebugShown</code> on the level's <code>BP_SquadDirector</code>.</p>
   <h3>What the player sees at each level</h3>
   <div class="tw"><table>
