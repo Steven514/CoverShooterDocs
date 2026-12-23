@@ -172,7 +172,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/AI</code></td><td><code>BP_BaseEnemy</code>, <code>BP_BaseEnemyController</code>, <code>AC_EnemyBrain</code>, <code>ST_Enemy_Combat</code>, <code>BP_SquadDirector</code>, <code>BP_PatrolPath</code>, <code>BP_TraversalLink</code></td></tr>
     <tr><td><code>CoverShooter/AI/Tasks</code></td><td>State tree tasks (<code>STT_*</code>) and the condition <code>STC_BrainFlag</code></td></tr>
     <tr><td><code>CoverShooter/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
-    <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code></td></tr>
+    <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
     <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_CoverSlot</code></td></tr>
     <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
     <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_HUD</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
@@ -352,7 +352,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CallOut</code></td><td>Play the call-out animation and sound while an enemy alerts its squad</td></tr>
     <tr><td><code>CanBeTakenDown(Attacker)</code></td><td>Whether a takedown is allowed right now. The base answers no; <code>BP_BaseEnemy</code> answers yes while unaware or suspicious.</td></tr>
     <tr><td><code>ReceiveTakedown(Attacker)</code></td><td>Kill silently, through <code>AC_Health</code></td></tr>
-    <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement)</td></tr>
+    <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
+    <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
     <tr><td><code>TraverseObstacle(Destination, Link)</code></td><td>Asked by a traversal link to vault or climb</td></tr>
     <tr><td><code>Despawn</code></td><td>Remove the character cleanly (used by checkpoints)</td></tr>
   </table></div>
@@ -510,7 +511,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>SuspiciousAt</code>, <code>InvestigateAt</code></td><td class="ty">Float</td><td>Alert level thresholds</td><td class="n">25, 60</td></tr>
     <tr><td><code>StandingFactor</code>, <code>CrouchFactor</code></td><td class="ty">Float</td><td>Target's stance</td><td class="n">×1, ×0.55</td></tr>
     <tr><td><code>StillFactor</code>, <code>WalkFactor</code>, <code>RunFactor</code>, <code>SprintFactor</code></td><td class="ty">Float</td><td>Target's movement (bands set by <code>WalkSpeedMax</code> 250 and <code>RunSpeedMax</code> 550)</td><td class="n">×0.7, ×1, ×1.4, ×1.8</td></tr>
-    <tr><td><code>ShadowFactor</code></td><td class="ty">Float</td><td>Target inside a shadow volume. Not used yet: there are no shadow volumes.</td><td class="n">×0.4</td></tr>
+    <tr><td><code>ShadowFactor</code></td><td class="ty">Float</td><td>Target inside a <code>BP_ShadowVolume</code> (see <a href="#shadow">Shadow volumes</a>)</td><td class="n">×0.4</td></tr>
   </table></div>
   <p>Gunshots report a noise event, which sets <code>HasHeardNoise</code> and sends unaware enemies running to Investigate. Being shot puts an enemy straight into combat against the attacker. To watch the meter in play, turn on <code>IsAwarenessDebugShown</code> on the level's <code>BP_SquadDirector</code>.</p>
   <h3>What the player sees at each level</h3>
@@ -523,6 +524,14 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Cautious</td><td>Raised</td><td>none</td></tr>
   </table></div>
   <p>The four lines, how long they show (<code>BarkDuration</code>, 2.5 s) and how long a suspicious enemy waits at zero awareness before relaxing (<code>UnawareDelay</code>, 2 s) are columns in <code>DT_Stealth</code>. Barks are text only (<code>BP_Bark</code>). A weapon row with no <code>ReadyAnim</code> simply skips the half-raised pose. Characters receive posture and barks through two <code>BPI_Combatant</code> messages, <code>SetReady(Level)</code> and <code>Bark(Line, Duration)</code>.</p>
+  <h3 id="shadow">Shadow volumes</h3>
+  <p>A character standing inside a <code>BP_ShadowVolume</code> is harder to see: its visibility is multiplied by <code>ShadowFactor</code> (×0.4), so awareness of it rises more slowly. The factor stacks with stance and movement. It applies to any character, on any team.</p>
+  <ol class="steps">
+    <li><b>Place it.</b> Drag <code>BP_ShadowVolume</code> from <code>CoverShooter/Stealth</code> into the level over a dark area.</li>
+    <li><b>Size it.</b> Scale the actor, or change <code>Box Extent</code> on its <code>Box</code> component. The default box is 6 m by 6 m and 3 m tall, sitting on the actor's origin.</li>
+    <li><b>Light the area to match.</b> The volume changes detection only; it does not darken anything.</li>
+  </ol>
+  <p>The box only overlaps pawns, so it does not block movement, shots or sight. Overlapping volumes count as one shadow. To use a different strength, change <code>ShadowFactor</code> in <code>DT_Stealth</code>. <code>IsInShadow</code> on the character is public, for a HUD indicator.</p>
   <h3>Cautious</h3>
   <p>An enemy that reaches Investigating, Combat or Searching makes its whole squad Cautious: the brain calls <code>RaiseCaution</code> on the director, which calls <code>BecomeCautious</code> on every member. Investigating a thrown distraction is the exception: the enemy walks over, looks around and returns without anyone becoming Cautious. A Cautious enemy goes back to its post or patrol, but with its weapon raised, a faster awareness rise and a wider view. <code>IsCautious</code> stays on until the level reloads, so a checkpoint restart clears it. While calm, <code>AlertLevel</code> reads Cautious instead of Unaware.</p>
   <div class="tw"><table>
@@ -741,7 +750,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb</td></tr>
     <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, vault over low cover</td></tr>
-    <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff</td></tr>
+    <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
   </table></div>
