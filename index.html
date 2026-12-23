@@ -445,7 +445,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>IsInCover</code></td><td class="ty">Boolean</td><td><code>IsAtSlot</code> and not <code>_isCoverCompromised</code>.</td><td>The InCover states (Hunker, PeekAndShoot, Reload)</td></tr>
     <tr><td><code>_isCoverNeeded</code></td><td class="ty">Boolean</td><td>Has a target and is not at a slot, or the slot is compromised.</td><td><code>IsSeekingCover</code>, <code>IsLeavingCover</code></td></tr>
     <tr><td><code>_hasNoCover</code></td><td class="ty">Boolean</td><td>A cover search failed recently; true until <code>NoCoverUntil</code>.</td><td>Stops repeated cover searches; the enemy fires from the open</td></tr>
-    <tr><td><code>IsSeekingCover</code></td><td class="ty">Boolean</td><td><code>_isCoverNeeded</code> and not <code>_hasNoCover</code>.</td><td>The TakeCover state</td></tr>
+    <tr><td><code>IsStandingGround</code></td><td class="ty">Boolean</td><td>Rolled <code>StandGroundChance</code> when cover became needed; true for <code>StandGroundTime</code>.</td><td>The OpenFire state instead of TakeCover</td></tr>
+    <tr><td><code>IsSeekingCover</code></td><td class="ty">Boolean</td><td><code>_isCoverNeeded</code> and not <code>_hasNoCover</code> and not <code>IsStandingGround</code>.</td><td>The TakeCover state</td></tr>
     <tr><td><code>IsLeavingCover</code></td><td class="ty">Boolean</td><td>In cover and one of: cover needed, flank wanted, retreat wanted, can advance.</td><td>Leaving the InCover states</td></tr>
     <tr><td><code>CanPeek</code></td><td class="ty">Boolean</td><td><code>HasToken</code>, not suppressed and not out of ammo.</td><td>PeekAndShoot instead of Hunker</td></tr>
     <tr><td colspan="4"><b>Squad</b></td></tr>
@@ -478,6 +479,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverCompromisedDistance</code></td><td class="ty">Float</td><td>Cover is compromised when the target is closer than this, in cm</td><td>400</td></tr>
     <tr><td><code>FlankWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover without line of sight before asking to flank</td><td>8</td></tr>
     <tr><td><code>AdvanceWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover with a far target before advancing</td><td>5</td></tr>
+    <tr><td><code>StandGroundChance</code></td><td class="ty">Float</td><td>Chance (0 to 1) that an enemy who needs cover stands and shoots instead. 0 turns it off.</td><td>0.35</td></tr>
+    <tr><td><code>StandGroundTime</code></td><td class="ty">Float</td><td>Seconds it stands and shoots before going for cover</td><td>6</td></tr>
   </table></div>
   <p>Values that are not booleans:</p>
   <div class="tw"><table>
@@ -510,7 +513,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Reload</td><td><code>STT_Reload</code></td><td>Reloads while hidden</td><td>Reload finishes</td></tr>
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;PeekAndShoot</td><td><code>STT_PeekAndFire</code></td><td>With a token: leans out, aims, fires a burst, returns</td><td>Burst finishes</td></tr>
     <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Hunker</td><td><code>STT_Hunker</code></td><td>Stays down: no token, or suppressed</td><td>Timer finishes</td></tr>
-    <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open</td><td>Burst finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available, or standing ground: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open. An enemy standing ground with a line of sight stays where it is.</td><td>Burst finishes</td></tr>
     <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: goes to the last known location, then every 4 s moves to a new point, alternating cover slots within <code>SearchSlotRadius</code> and points from <code>EQS_SearchPoints</code>. The director gives each point to one enemy only. Lasts <code>SearchTime</code> (25 s).</td><td>Target seen → Combat. Search ends → ReturnToPost, Cautious.</td></tr>
     <tr><td><span class="st">InvestigateBody</span></td><td><code>STT_InvestigateBody</code></td><td>Has seen a dead squad mate: says "Man down!", runs to the body, crouches over it for 2 s, then raises the alarm</td><td>Alarm raised → Investigate (looks around). Gains a target → Combat.</td></tr>
     <tr><td><span class="st">Investigate</span></td><td><code>STT_Investigate</code></td><td>Goes to a noise, or to where a hostile was seen once awareness passes the investigate level, weapon raised. Runs for a gunshot or a squad call-out, walks otherwise. On arrival it turns to face three points around the spot, 1.5 s each (<code>EQS_InvestigatePoints</code>).</td><td>Awareness fills → Combat. Look-around done, or 20 s passed → ReturnToPost.</td></tr>
