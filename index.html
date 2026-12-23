@@ -328,7 +328,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li>A weapon that is reloading cannot be switched away from.</li>
     <li>The hand shows the current weapon's <code>HeldMesh</code>. A row with no <code>HeldMesh</code> shows an empty hand.</li>
     <li>The HUD hides the ammo counter for a weapon with no magazine and shows the weapon's <code>DisplayName</code> for a moment after a switch.</li>
-    <li><code>Baton</code> has an empty <code>FireAnim</code> slot: fill it on the row for a swing animation.</li>
+    <li><code>Baton</code> swings with <code>AS_MeleeRiotBatonSwingAttack_02_Rev</code>, set in the row's <code>FireAnim</code>.</li>
   </ul>
   <h3>Suppressed weapons</h3>
   <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
@@ -667,14 +667,30 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td><td>empty</td></tr>
     <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
     <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
-    <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td>empty</td></tr>
+    <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AM_Takedown_BackCombo</code></td></tr>
     <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
-    <tr><td><code>ThrowMontage</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td>empty</td></tr>
+    <tr><td><code>ThrowMontage</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AM_Throw_RightHand</code></td></tr>
     <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
     <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
-    <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>empty</td></tr>
+    <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
   </table></div>
   <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
+
+  <h3>Animations from the kit</h3>
+  <p>Kit animations are made for the UE5 mannequin and are converted before use. Converted animations are in <code>CoverShooter/Animations/Kit</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Animation plays on</th><th>Skeleton it needs</th><th>Convert with</th></tr>
+    <tr><td>The character: <code>TakedownMontage</code>, <code>ThrowMontage</code>, <code>CallOutMontage</code>, and weapon animations of enemies</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
+    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of the player's weapons</td><td><code>Revenant_Skeleton</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_Revenant</code></td></tr>
+  </table></div>
+  <ol>
+    <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
+    <li>Right-click it, choose <b>Retarget Animations</b>, pick <code>RTG_Kit_to_UEFN</code> and export to <code>CoverShooter/Animations/Kit</code>.</li>
+    <li>For a player weapon animation, retarget the result again with <code>RTG_UEFN_to_Revenant</code>.</li>
+    <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
+    <li>Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the takedown animation's length.</li>
+  </ol>
+  <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on for a character whose look is a separate mesh with its own skeleton (<code>BP_Player</code>), off to play them on the character's own mesh.</p>
   <div class="note">Jumps and drops make landing noise. Vaults and climbs do not.</div>
 </section>
 
@@ -685,7 +701,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><th>Rule</th><th>Value</th><th>Where</th></tr>
     <tr><td>Distance to the victim</td><td class="n">up to 150 cm</td><td><code>TakedownRange</code> in <code>DT_Stealth</code></td></tr>
     <tr><td>Player must be behind the victim</td><td class="n">within 60° of straight behind</td><td><code>TakedownHalfAngle</code></td></tr>
-    <tr><td>Player is locked in place for</td><td class="n">1.2 s</td><td><code>TakedownTime</code></td></tr>
+    <tr><td>Player is locked in place for</td><td class="n">2.6 s</td><td><code>TakedownTime</code></td></tr>
     <tr><td>Victim's state</td><td>Unaware or suspicious. Not investigating, checking on an ally or in combat.</td><td><code>CanBeTakenDown</code> on <code>BP_BaseEnemy</code></td></tr>
   </table></div>
   <div class="flow"><span><code>IA_Takedown</code></span><i>→</i><span><code>AC_Stealth.TryTakedown</code></span><i>→</i><span>Victim's <code>ReceiveTakedown</code> via <code>BPI_Combatant</code></span><i>→</i><span><code>AC_Health</code> kills it</span><i>→</i><span>Movement returns after <code>TakedownTime</code></span></div>
