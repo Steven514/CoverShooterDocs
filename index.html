@@ -377,6 +377,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>PlayUpperBodyAnim(Anim, PlayRate)</code></td><td>Play an animation on the upper body while the legs keep moving</td></tr>
     <tr><td><code>PlayFullBodyAnim(Anim, PlayRate)</code> → <code>HasPlayed</code></td><td>Play an animation on the whole body of the look, feet included</td></tr>
     <tr><td><code>SetCoverPose(IsInCover, IsLow, IsLeft)</code></td><td>Show or clear the cover pose. <code>IsLow</code> picks the crouched set, <code>IsLeft</code> the left-edge idle.</td></tr>
+    <tr><td><code>SetCoverAnchor(Location, Yaw, IsEntering)</code></td><td>Where to stand and which way to face for the next cover pose. <code>IsEntering</code> true plays the enter animation.</td></tr>
     <tr><td><code>SetCoverPeek(IsPeeking)</code></td><td>Step out of the cover pose to shoot, or step back in. Returns <code>HasPeeked</code>, false when the character is not in a cover pose.</td></tr>
     <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
     <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
@@ -568,15 +569,16 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="cover">
   <h2>Cover slots and EQS</h2>
-  <p><code>BP_CoverSlot</code> marks one place to take cover. Its forward arrow points at the wall; the user of the slot stands on the slot with the wall about 50 cm ahead. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
+  <p><code>BP_CoverSlot</code> marks one place to take cover. Its forward arrow points at the wall; place it about 50 cm from the wall. A character in the slot stands at <code>GetStandLocation</code>, which is the slot moved <code>StandOffset</code> toward the wall. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
   <div class="tw"><table>
     <tr><th>Slot setting</th><th>Meaning</th></tr>
     <tr><td><code>IsLow</code></td><td>Low cover: the user crouches and can shoot over it. Low cover is 125 cm tall so it can still be vaulted.</td></tr>
     <tr><td><code>CanPeekLeft</code>, <code>CanPeekRight</code></td><td>Which edges allow leaning out</td></tr>
+    <tr><td><code>StandOffset</code></td><td>Distance from the slot toward the wall where the character stands (18 cm)</td></tr>
     <tr><td><code>ClaimedBy</code></td><td>Set at runtime. A claimed slot is skipped by everyone else.</td></tr>
   </table></div>
   <h3>Cover poses</h3>
-  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
+  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Before the pose they send <code>SetCoverAnchor</code> with the slot's stand location and direction; the character slides onto that spot, plays its enter animation, and leans back against the wall. Leaving cover while standing still plays the exit animation. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
   <div class="tw"><table>
     <tr><th>Variable</th><th>Type</th><th>Shows when</th></tr>
     <tr><td><code>CoverIdleLowRightAnim</code>, <code>CoverIdleLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at low cover. Left is used at a slot that only peeks left.</td></tr>
@@ -584,9 +586,18 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverBlindLowRightAnim</code>, <code>CoverBlindLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from low cover without aiming</td></tr>
     <tr><td><code>CoverBlindHighRightAnim</code>, <code>CoverBlindHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from high cover without aiming. An empty slot keeps the idle.</td></tr>
     <tr><td><code>CoverBlindHoldTime</code></td><td class="ty">Float</td><td>Seconds the blind-fire pose stays after a shot (1.2)</td></tr>
+    <tr><td><code>CoverEnterLowRightAnim</code>, <code>CoverEnterLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Arriving at low cover. An empty slot blends straight to the idle.</td></tr>
+    <tr><td><code>CoverEnterHighRightAnim</code>, <code>CoverEnterHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Arriving at high cover</td></tr>
+    <tr><td><code>CoverExitLowRightAnim</code>, <code>CoverExitLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving low cover while standing still</td></tr>
+    <tr><td><code>CoverExitHighRightAnim</code>, <code>CoverExitHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving high cover while standing still</td></tr>
+    <tr><td><code>CoverTransitionPlayRate</code></td><td class="ty">Float</td><td>Speed of the enter and exit animations (1.3)</td></tr>
+    <tr><td><code>CoverSnapRange</code></td><td class="ty">Float</td><td>The character slides onto the stand location when it is within this distance (60 cm)</td></tr>
+    <tr><td><code>CoverSnapTime</code></td><td class="ty">Float</td><td>Seconds the slide takes (0.3)</td></tr>
+    <tr><td><code>CoverWallLean</code></td><td class="ty">Float</td><td>How far the look shifts toward the wall while in the pose, so its back touches. 12 cm on the player, 3 cm on enemies.</td></tr>
+    <tr><td><code>CoverWallLeanSpeed</code></td><td class="ty">Float</td><td>Speed of that shift in cm per second (40)</td></tr>
     <tr><td><code>CoverSlot</code></td><td class="ty">Name</td><td>Animation slot the poses play in (<code>CoverBody</code>)</td></tr>
   </table></div>
-  <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
+  <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. An enter animation starts standing at the character's centre and ends in the idle; an exit animation is the reverse. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
   <h3>Peeking</h3>
   <p>Aiming from a cover pose plays a peek: the character steps out of cover, aims and fires as normal, and steps back in when it stops aiming. Low cover stands up over the top. High cover steps around the right edge, or the left edge at a slot that only peeks left. The player's <code>AC_Cover</code> and the enemy task <code>STT_PeekAndFire</code> both ask for it with the <code>SetCoverPeek</code> message. The step itself is on <code>BP_BaseCombatCharacter</code>, which moves the character by the offset while the animation plays.</p>
   <div class="tw"><table>
@@ -595,7 +606,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverPeekLowLeftStartAnim</code>, <code>CoverPeekLowLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>The same at a low slot that only peeks left</td></tr>
     <tr><td><code>CoverPeekHighRightStartAnim</code>, <code>CoverPeekHighRightEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the right edge of high cover, and back</td></tr>
     <tr><td><code>CoverPeekHighLeftStartAnim</code>, <code>CoverPeekHighLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the left edge of high cover, and back</td></tr>
-    <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
+    <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover, measured from the stand location. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
     <tr><td><code>CoverPeekHighRightOffset</code>, <code>CoverPeekHighLeftOffset</code></td><td class="ty">Vector</td><td>How far the character moves around each edge of high cover</td></tr>
     <tr><td><code>CoverPeekPlayRate</code></td><td class="ty">Float</td><td>Speed of the step out and back (1.0)</td></tr>
     <tr><td><code>CoverPeekClothScale</code></td><td class="ty">Float</td><td>How far cloth on the look may swing during a peek, as a share of normal (0.35). Use 1.0 for full swing.</td></tr>
