@@ -208,10 +208,10 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>HeldMesh</code></td><td class="ty">Static Mesh (Soft Reference)</td><td>Mesh shown in the hand</td><td><code>SM_Revolver</code></td><td><code>SM_Pistol</code></td></tr>
     <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
     <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Upper-body fire and aim animations</td><td colspan="2">per rig</td></tr>
-    <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Rev</code></td><td><code>AS_ReloadPistol_02</code></td></tr>
+    <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Manny</code></td><td><code>AS_ReloadPistol_02_Twin</code></td></tr>
     <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played at the hit point</td><td colspan="2">shared</td></tr>
     <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
-    <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Extra rotation, position and scale of the held mesh in the hand. Use it when a mesh sits wrong in the grip.</td><td colspan="2">none</td></tr>
+    <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Moves the mesh so its handle is at the mesh origin, barrel along +Y and top along +Z. <code>GripOffsetR/L</code> on the character then places that point in the palm.</td><td>(0, 9, 6.5)</td><td>none</td></tr>
     <tr><td><code>ProjectileClass</code></td><td class="ty">Class (Soft Reference)</td><td>Projectile weapons only: what to spawn</td><td colspan="2">unused</td></tr>
     <tr><td><code>ProjectileSpeed</code></td><td class="ty">Float</td><td>Projectile weapons only: speed in cm/s</td><td colspan="2">unused</td></tr>
     <tr><td><code>ReadyAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Half-raised pose shown while suspicious. Optional.</td><td>none</td><td>set</td></tr>
@@ -230,15 +230,27 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>SpareWeaponRows</code></td><td class="ty">Name array</td><td>Other <code>DT_Weapons</code> rows the unit carries. Switching goes through <code>WeaponRow</code>, then these in order.</td><td>SuppressedPistol, Baton</td><td>none</td></tr>
     <tr><td><code>AimHoldAfterFire</code></td><td class="ty">Float</td><td>Seconds the aim pose is held after a shot</td><td class="n">1.5</td><td class="n">0</td></tr>
     <tr><td><code>HasDamageNumbers</code></td><td class="ty">Boolean</td><td>Floating numbers for damage this unit deals</td><td>on</td><td>off</td></tr>
-    <tr><td><code>WeakPointBones</code></td><td class="ty">Name array</td><td>Bone of each weak point. The four weak point arrays have the same length; entry N of each describes one weak point.</td><td>head</td><td>head</td></tr>
-    <tr><td><code>WeakPointRadii</code></td><td class="ty">Float array</td><td>Sphere radius in cm</td><td class="n">13</td><td class="n">13</td></tr>
-    <tr><td><code>WeakPointMultipliers</code></td><td class="ty">Float array</td><td>Damage multiplier</td><td class="n">1</td><td class="n">2</td></tr>
-    <tr><td><code>WeakPointOffsets</code></td><td class="ty">Vector array</td><td>Offset from the bone</td><td>(0, 0, 9)</td><td>(0, 0, 9)</td></tr>
+    <tr><td><code>WeakPointBones</code></td><td class="ty">Name array</td><td>Bone at the centre of each hit zone. The four weak point arrays have the same length; entry N of each describes one zone. A bone the look does not have is skipped.</td><td colspan="2">see the table below</td></tr>
+    <tr><td><code>WeakPointRadii</code></td><td class="ty">Float array</td><td>Sphere radius in cm</td><td colspan="2">see the table below</td></tr>
+    <tr><td><code>WeakPointMultipliers</code></td><td class="ty">Float array</td><td>Damage multiplier for a hit in that zone</td><td colspan="2">see the table below</td></tr>
+    <tr><td><code>WeakPointOffsets</code></td><td class="ty">Vector array</td><td>Offset from the bone</td><td colspan="2">(0, 0, 9) on the head, none on the rest</td></tr>
     <tr><td><code>SlideMinEntrySpeed</code>, <code>SlideBoostSpeed</code>, <code>SlideEndSpeed</code></td><td class="ty">Float</td><td>Speed needed to start a slide, speed at its start, speed at which it ends (cm/s)</td><td colspan="2">520, 850, 260</td></tr>
     <tr><td><code>SlideMaxTime</code>, <code>SlideFriction</code>, <code>SlideBraking</code></td><td class="ty">Float</td><td>Longest slide in seconds, ground friction and braking while sliding</td><td colspan="2">1.6, 0.35, 380</td></tr>
     <tr><td><code>RunNoiseRange</code></td><td class="ty">Float</td><td>How far a running footstep is heard, in cm</td><td class="n">900</td><td class="n">900</td></tr>
     <tr><td><code>SprintNoiseRange</code>, <code>LandingNoiseRange</code>, <code>SlideNoiseRange</code></td><td class="ty">Float</td><td>How far a sprint step, a landing and a slide are heard</td><td class="n">1400</td><td class="n">1400</td></tr>
   </table></div>
+  <h3>Hit zones</h3>
+  <p>A shot takes the multiplier of the zone whose centre is closest to the shot's path, measured against that zone's radius. A shot that passes through no zone deals x1.</p>
+  <div class="tw"><table>
+    <tr><th>Zone</th><th>Bones</th><th>Radius</th><th>Player</th><th>Enemy</th></tr>
+    <tr><td>Head</td><td><code>head</code></td><td class="n">13</td><td class="n">1</td><td class="n">2</td></tr>
+    <tr><td>Torso</td><td><code>pelvis</code>, <code>spine_01</code>, <code>spine_02</code>, <code>spine_03</code>, <code>spine_05</code></td><td class="n">17</td><td class="n">1</td><td class="n">1</td></tr>
+    <tr><td>Arms</td><td><code>upperarm</code>, <code>upperarm_twist_01</code>, <code>lowerarm</code>, <code>lowerarm_twist_01</code>, left and right</td><td class="n">9</td><td class="n">1</td><td class="n">0.5</td></tr>
+    <tr><td>Legs</td><td><code>thigh</code>, <code>thigh_twist_01</code>, <code>calf</code>, <code>calf_twist_01</code>, left and right</td><td class="n">11</td><td class="n">1</td><td class="n">0.5</td></tr>
+    <tr><td>Hands</td><td><code>hand_l</code>, <code>hand_r</code></td><td class="n">8</td><td class="n">1</td><td class="n">0.2</td></tr>
+    <tr><td>Feet</td><td><code>foot_l</code>, <code>foot_r</code></td><td class="n">10</td><td class="n">1</td><td class="n">0.2</td></tr>
+  </table></div>
+  <p>To change a zone, edit the entries with that bone in the character's row. To add one, append the same position to all four arrays.</p>
 
   <h3><code>DT_Stealth</code>: detection tuning</h3>
   <p>One row, <code>Default</code>. Characters pick a row with <code>StealthRow</code>. The columns are explained under <a href="#awareness">Awareness and alert levels</a>.</p>
@@ -329,7 +341,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li>A weapon that is reloading cannot be switched away from.</li>
     <li>The hand shows the current weapon's <code>HeldMesh</code>. A row with no <code>HeldMesh</code> shows an empty hand.</li>
     <li>The HUD hides the ammo counter for a weapon with no magazine and shows the weapon's <code>DisplayName</code> for a moment after a switch.</li>
-    <li><code>Baton</code> swings with <code>AS_MeleeRiotBatonSwingAttack_02_Rev</code>, set in the row's <code>FireAnim</code>.</li>
+    <li><code>Baton</code> swings with <code>AS_MeleeRiotBatonSwingAttack_02_Manny</code>, set in the row's <code>FireAnim</code>.</li>
   </ul>
   <h3>Suppressed weapons</h3>
   <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
@@ -345,7 +357,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CharacterRow</code></td><td>Row name in <code>DT_Characters</code>. Applied once by <code>ApplyCharacterData</code>.</td></tr>
     <tr><td><code>AC_Health</code></td><td>Owns <code>Health</code>, <code>MaxHealth</code>, <code>IsDead</code>, regeneration and the last attacker. All damage ends here.</td></tr>
     <tr><td><code>WeaponSlot</code> + <code>GetWeapon</code></td><td>Child-actor component that holds the weapon. <code>GetWeapon</code> creates it on first use from the weapon row's class.</td></tr>
-    <tr><td><code>LookClass</code></td><td>The visual character (Paragon Revenant for the player). The sample's animation rig drives it.</td></tr>
+    <tr><td><code>LookClass</code></td><td>The visual character (<code>BP_Manny</code> for the player, <code>BP_Twinblast</code> for enemies). The sample's animation rig drives it.</td></tr>
   </table></div>
   <h3><code>BPI_Combatant</code> messages</h3>
   <div class="tw"><table>
@@ -361,6 +373,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CallOut</code></td><td>Play the call-out animation and sound while an enemy alerts its squad</td></tr>
     <tr><td><code>CanBeTakenDown(Attacker)</code></td><td>Whether a takedown is allowed right now. The base answers no; <code>BP_BaseEnemy</code> answers yes while unaware or suspicious.</td></tr>
     <tr><td><code>ReceiveTakedown(Attacker)</code></td><td>Kill silently, through <code>AC_Health</code></td></tr>
+    <tr><td><code>PlayUpperBodyAnim(Anim, PlayRate)</code></td><td>Play an animation on the upper body while the legs keep moving</td></tr>
     <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
     <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
     <tr><td><code>TraverseObstacle(Destination, Link)</code></td><td>Asked by a traversal link to vault or climb</td></tr>
@@ -671,29 +684,44 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AM_Takedown_BackCombo</code></td></tr>
     <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackCombo</code></td></tr>
     <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
-    <tr><td><code>ThrowMontage</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AM_Throw_RightHand</code></td></tr>
+    <tr><td><code>ThrowAnim</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AS_GrenadeThrowRHandFull_Manny</code></td></tr>
     <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
     <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
     <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
   </table></div>
-  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowMontage</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code> and <code>MuzzleFX</code> are soft references: the asset is loaded the first time it plays.</p>
+  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code> and <code>MuzzleFX</code> are soft references: the asset is loaded the first time it plays.</p>
   <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
 
   <h3>Animations from the kit</h3>
   <p>Kit animations are made for the UE5 mannequin and are converted before use. Converted animations are in <code>CoverShooter/Animations/Kit</code>.</p>
   <div class="tw"><table>
     <tr><th>Animation plays on</th><th>Skeleton it needs</th><th>Convert with</th></tr>
-    <tr><td>The character: <code>TakedownMontage</code>, <code>ThrowMontage</code>, <code>CallOutMontage</code>, and weapon animations of enemies</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
-    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons</td><td><code>Revenant_Skeleton</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_Revenant</code></td></tr>
+    <tr><td>The character's body: <code>TakedownMontage</code>, <code>TakedownVictimMontage</code>, <code>CallOutMontage</code>, and <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of enemy weapons</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
+    <tr><td>The enemy's look: <code>ReloadAnim</code> of enemy weapons</td><td>TwinBlast skeleton</td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_TwinBlast</code></td></tr>
+    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons, and <code>ThrowAnim</code></td><td><code>SK_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_UE5_Mannequin</code></td></tr>
   </table></div>
   <ol>
     <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
     <li>Right-click it, choose <b>Retarget Animations</b>, pick <code>RTG_Kit_to_UEFN</code> and export to <code>CoverShooter/Animations/Kit</code>.</li>
-    <li>For a player weapon animation, retarget the result again with <code>RTG_UEFN_to_Revenant</code>.</li>
+    <li>For a player weapon animation, retarget the result again with the retargeter of the player's look: <code>RTG_UEFN_to_UE5_Mannequin</code> for <code>BP_Manny</code>, <code>RTG_UEFN_to_Revenant</code> for <code>BP_Revenant</code>.</li>
     <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
     <li>Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the takedown animation's length.</li>
     <li>A takedown is a pair: the attacker's animation goes in <code>TakedownMontage</code> and the victim's in <code>TakedownVictimMontage</code>. The attacker is moved to stand <code>TakedownPairDistance</code> behind the victim, facing the same way, before both play. Set that distance to the gap the pair was animated with. The attacker's animation moves the character with root motion.</li>
   </ol>
+  <h3>Animation layers</h3>
+  <p>A character's look is a separate mesh that copies the body's pose. Its animation Blueprint adds layers on top, so an animation can move the upper body while the legs keep following movement.</p>
+  <div class="tw"><table>
+    <tr><th>Slot</th><th>Moves</th><th>Used for</th><th>Animation Blueprint</th></tr>
+    <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>UpperBody</code></td><td>Right arm</td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td>Takedown montages, call-out, enemy fire and aim</td><td>The body</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Play an upper-body animation.</b> Call <code>PlayUpperBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>UpperBodySlot</code> on the look, and falls back to the whole body when the character has no look.</li>
+    <li><b>Full upper-body attack.</b> Tick <code>IsFireAnimFullUpperBody</code> on a weapon class to play its <code>FireAnim</code> through <code>PlayUpperBodyAnim</code>. It is on for <code>BP_BaseMeleeWeapon</code>.</li>
+    <li><b>Change the player's look.</b> Set <code>LookClass</code> on <code>BP_Player</code> to the look Blueprint, set that Blueprint's mesh to use <code>ABP_LookUpperBody</code> as its Anim Class, and point the player's weapon rows and <code>ThrowAnim</code> at animations on that mesh's skeleton. <code>BP_Manny</code> uses the <code>_Manny</code> animations and <code>A_Manny_PistolAim_R</code> / <code>A_Manny_PistolFire_R</code>; <code>BP_Revenant</code> uses the <code>_Rev</code> animations and <code>A_Rev_PistolAim_R</code> / <code>A_Rev_PistolFire_R</code>.</li>
+    <li><b>Change what a layer moves.</b> Open the animation Blueprint and change the bone on the Layered Blend Per Bone node: the layer moves that bone and everything below it.</li>
+  </ul>
   <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on for a character whose look is a separate mesh with its own skeleton (<code>BP_Player</code>), off to play them on the character's own mesh.</p>
   <div class="note">Jumps and drops make landing noise. Vaults and climbs do not.</div>
 </section>
@@ -825,7 +853,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="gym">
   <h2>Test gym</h2>
-  <p><code>/Game/Levels/L_TestGym</code> has five walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
+  <p><code>/Game/Levels/L_TestGym</code> has seven walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb</td></tr>
@@ -833,6 +861,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
+    <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
+    <tr><td>7 · Weapons and weak points</td><td>Two guards facing away: hit zone multipliers on the damage numbers, weapon switching, reload, the suppressed pistol and the baton</td></tr>
   </table></div>
 </section>
 
