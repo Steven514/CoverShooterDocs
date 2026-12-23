@@ -479,6 +479,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverCompromisedDistance</code></td><td class="ty">Float</td><td>Cover is compromised when the target is closer than this, in cm</td><td>400</td></tr>
     <tr><td><code>FlankWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover without line of sight before asking to flank</td><td>8</td></tr>
     <tr><td><code>AdvanceWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover with a far target before advancing</td><td>5</td></tr>
+    <tr><td><code>MaxCoverPathLength</code></td><td class="ty">Float</td><td>Longest walk to a cover slot, in cm, measured along the route. Slots further than this are skipped; with none in range the enemy fires from the open.</td><td>1200</td></tr>
+    <tr><td><code>MaxCoverPathChecks</code></td><td class="ty">Integer</td><td>How many of the best-scoring slots have their route measured per search</td><td>6</td></tr>
     <tr><td><code>StandGroundChance</code></td><td class="ty">Float</td><td>Chance (0 to 1) that an enemy who needs cover stands and shoots instead. 0 turns it off.</td><td>0.35</td></tr>
     <tr><td><code>StandGroundTime</code></td><td class="ty">Float</td><td>Seconds it stands and shoots before going for cover</td><td>6</td></tr>
   </table></div>
@@ -506,7 +508,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><span class="st w">HitReact</span></td><td><code>STT_HitReact</code></td><td>Staggers after a heavy hit</td><td>Reaction finishes → re-evaluate</td></tr>
     <tr><td><span class="st">Combat</span></td><td><code>STT_CombatFocus</code></td><td>Parent of all fighting states. Keeps focus on the target.</td><td>Dies, heavy hit, or no longer in combat</td></tr>
     <tr><td>&nbsp;&nbsp;Retreat</td><td><code>STT_TakeCover</code></td><td>Falls back to cover further from the target (<code>EQS_RetreatCover</code>)</td><td>Arrives or fails</td></tr>
-    <tr><td>&nbsp;&nbsp;AcquireCover</td><td><code>STT_TakeCover</code></td><td>Claims a slot and runs to it (<code>EQS_FindCover</code>)</td><td>Success → InCover. Failure → OpenFire.</td></tr>
+    <tr><td>&nbsp;&nbsp;AcquireCover</td><td><code>STT_TakeCover</code></td><td>Claims the best slot within <code>MaxCoverPathLength</code> and runs to it (<code>EQS_FindCover</code>)</td><td>Success → InCover. Failure → OpenFire.</td></tr>
     <tr><td>&nbsp;&nbsp;Flank</td><td><code>STT_TakeCover</code></td><td>Moves to cover on the target's side (<code>EQS_FlankCover</code>), if the director approved</td><td>Arrives or fails</td></tr>
     <tr><td>&nbsp;&nbsp;Advance</td><td><code>STT_TakeCover</code></td><td>Moves to closer cover (<code>EQS_AdvanceCover</code>)</td><td>Arrives or fails</td></tr>
     <tr><td>&nbsp;&nbsp;InCover</td><td><code>STT_CoverPose</code></td><td>Parent of the three in-cover states. Holds the crouch or stand pose.</td><td>Cover compromised or told to leave</td></tr>
