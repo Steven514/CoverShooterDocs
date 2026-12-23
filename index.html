@@ -179,6 +179,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
     <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
     <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_CoverSlot</code></td></tr>
+    <tr><td><code>ThirdPersonKit</code></td><td>Art and audio: weapon meshes (<code>Meshes</code>), sound cues (<code>Audio</code>), particle effects (<code>Particles</code>) and their materials and textures</td></tr>
     <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
     <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_HUD</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
     <tr><td><code>/Game/Blueprints</code></td><td>Epic's sample: <code>BP_PlayerController</code> (the player controller: handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>AC_TraversalLogic</code> (vault and climb)</td></tr>
@@ -208,6 +209,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
     <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Upper-body fire and aim animations</td><td colspan="2">per rig</td></tr>
     <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played at the hit point</td><td colspan="2">shared</td></tr>
+    <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
+    <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Extra rotation, position and scale of the held mesh in the hand. Use it when a mesh sits wrong in the grip.</td><td colspan="2">none</td></tr>
     <tr><td><code>ProjectileClass</code></td><td class="ty">Class (Soft Reference)</td><td>Projectile weapons only: what to spawn</td><td colspan="2">unused</td></tr>
     <tr><td><code>ProjectileSpeed</code></td><td class="ty">Float</td><td>Projectile weapons only: speed in cm/s</td><td colspan="2">unused</td></tr>
     <tr><td><code>ReadyAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Half-raised pose shown while suspicious. Optional.</td><td>none</td><td>set</td></tr>
@@ -310,7 +313,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <ol class="steps">
     <li><b>Pick the base.</b> Instant hit: <code>BP_BaseHitScanWeapon</code>. Visible, travelling shot: <code>BP_BaseProjectileWeapon</code>. Close-range swing: <code>BP_BaseMeleeWeapon</code>.</li>
     <li><b>Create the class.</b> In <code>CoverShooter/Weapons</code>, right-click the base → <i>Create Child Blueprint Class</i>. Name it <code>BP_Weapon_YourName</code>.</li>
-    <li><b>Add the row.</b> Open <code>DT_Weapons</code>, add a row (the row name is the weapon's id, for example <code>Shotgun</code>). Set <code>WeaponClass</code> to the class from step 2 and fill in the stats, <code>HeldMesh</code>, <code>FireAnim</code>, <code>AimAnim</code> and <code>ImpactFX</code>.</li>
+    <li><b>Add the row.</b> Open <code>DT_Weapons</code>, add a row (the row name is the weapon's id, for example <code>Shotgun</code>). Set <code>WeaponClass</code> to the class from step 2 and fill in the stats, <code>HeldMesh</code>, <code>FireAnim</code>, <code>AimAnim</code>, <code>ImpactFX</code> and <code>FireSound</code>. If the mesh sits wrong in the hand, turn or move it with <code>HeldMeshOffset</code>.</li>
     <li><b>Point the class at its row.</b> In the new Blueprint's Class Defaults set <code>WeaponRow</code> to the row name.</li>
     <li><b>Melee weapons only.</b> <code>Range</code> is the reach in cm (around 200) and <code>FireInterval</code> the time between swings. The ammo, spread, falloff and projectile columns are ignored. Set a small <code>NoiseRange</code>.</li>
     <li><b>Projectile weapons only.</b> Set <code>ProjectileClass</code> and <code>ProjectileSpeed</code> on the row. For a different-looking or different-behaving shot, make a child of <code>BP_BaseProjectile</code> and use that class.</li>
@@ -325,7 +328,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li>A weapon that is reloading cannot be switched away from.</li>
     <li>The hand shows the current weapon's <code>HeldMesh</code>. A row with no <code>HeldMesh</code> shows an empty hand.</li>
     <li>The HUD hides the ammo counter for a weapon with no magazine and shows the weapon's <code>DisplayName</code> for a moment after a switch.</li>
-    <li><code>Baton</code> has empty <code>HeldMesh</code>, <code>FireAnim</code> and <code>ImpactFX</code> slots: fill them on the row.</li>
+    <li><code>Baton</code> has an empty <code>FireAnim</code> slot: fill it on the row for a swing animation.</li>
   </ul>
   <h3>Suppressed weapons</h3>
   <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 800 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
@@ -577,7 +580,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><a href="#takedown">Takedown</a></td><td>Silent kill from behind</td><td><code>AC_Stealth</code></td></tr>
     <tr><td><a href="#distraction">Distraction throw</a></td><td>Thrown object that draws one enemy away</td><td><code>AC_Stealth</code>, <code>BP_Distraction</code>, <code>BP_ThrowArc</code></td></tr>
     <tr><td><a href="#bodies">Bodies and CheckOnAlly</a></td><td>Enemies finding dead squad mates and raising the alarm</td><td><code>BP_SquadDirector</code>, <code>AC_EnemyBrain</code></td></tr>
-    <tr><td><a href="#feedback">Stealth feedback on the HUD</a></td><td>Awareness markers, threat arrow and squad state text</td><td><code>WBP_HUD</code>, <code>WBP_AwarenessMarker</code></td></tr>
+    <tr><td><a href="#feedback">Stealth feedback on the HUD</a></td><td>Awareness markers and threat arrow</td><td><code>WBP_HUD</code>, <code>WBP_AwarenessMarker</code></td></tr>
   </table></div>
   <p>All stealth tuning is in <code>DT_Stealth</code>, row <code>Default</code>. Enemy states used by stealth (Suspicious, Investigate, InvestigateBody, CheckOnAlly, Search, ReturnToPost) are listed under <a href="#states">States</a>.</p>
 </section>
@@ -655,16 +658,23 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   </table></div>
   <p>On the enemy side, <code>BP_BaseEnemyController</code> passes the noise's tag to the brain's <code>OnPerception</code>. <code>Footstep</code> and <code>LoudStep</code> go to <code>HearQuietNoise</code>; any other tag is treated as urgent (<code>IsNoiseUrgent</code>). To add a new kind of noise, call <code>EmitNoise</code> with your own range and one of those two tags, or a new tag if it should make enemies run.</p>
   <h3>Sound and effect slots</h3>
-  <p>No sound or effect assets are assigned. The play code is wired; fill the slot and it plays.</p>
+  <p>The play code is wired; change the asset in the slot and it plays. An empty slot plays nothing.</p>
   <div class="tw"><table>
-    <tr><th>Slot</th><th>On</th><th>Plays when</th></tr>
-    <tr><td><code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The matching noise is emitted</td></tr>
-    <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td></tr>
-    <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td></tr>
-    <tr><td><code>TakedownMontage</code>, <code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td></tr>
-    <tr><td><code>ThrowMontage</code>, <code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td></tr>
-    <tr><td><code>ImpactSound</code>, <code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td></tr>
+    <tr><th>Slot</th><th>On</th><th>Plays when</th><th>Default</th></tr>
+    <tr><td><code>FootstepSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A footstep noise is emitted</td><td><code>SC_footstep_default</code>; <code>SC_npc_footstep_default</code> on <code>BP_BaseEnemy</code></td></tr>
+    <tr><td><code>LandingSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A landing noise is emitted</td><td><code>SC_melee_land_light</code></td></tr>
+    <tr><td><code>SlideSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A slide starts</td><td><code>SC_bodymoves_slide_start</code></td></tr>
+    <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td><td>empty</td></tr>
+    <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
+    <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
+    <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td>empty</td></tr>
+    <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
+    <tr><td><code>ThrowMontage</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td>empty</td></tr>
+    <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
+    <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
+    <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>empty</td></tr>
   </table></div>
+  <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
   <div class="note">Jumps and drops make landing noise. Vaults and climbs do not.</div>
 </section>
 
@@ -720,24 +730,22 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="feedback">
   <h2>Stealth feedback on the HUD</h2>
-  <p><code>WBP_HUD</code> shows three things, all read from the level's <code>BP_SquadDirector</code>. Each has its own switch on <code>WBP_HUD</code>.</p>
+  <p><code>WBP_HUD</code> shows two things, both read from the level's <code>BP_SquadDirector</code>. Each has its own switch on <code>WBP_HUD</code>.</p>
   <div class="tw"><table>
     <tr><th>Element</th><th>What the player sees</th><th>Switch</th></tr>
     <tr><td>Awareness marker</td><td>A "?" and a bar above an enemy that is noticing someone. The bar is that enemy's awareness. It turns to a full bar when the enemy investigates or searches, and to "!" in combat.</td><td><code>CanShowAwarenessMarkers</code></td></tr>
     <tr><td>Threat arrow</td><td>An arrow around the crosshair pointing towards the enemy whose awareness is rising fastest. Up is straight ahead of the camera.</td><td><code>CanShowThreatIndicator</code></td></tr>
-    <tr><td>Stealth state</td><td>Text at the top of the screen for the squad's highest alert level</td><td><code>CanShowStealthState</code></td></tr>
   </table></div>
   <div class="tw"><table>
     <tr><th>Setting</th><th>Type</th><th>Where</th><th>Effect</th><th>Default</th></tr>
     <tr><td><code>MarkerHeight</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Height of the marker above the enemy's centre</td><td class="n">115 cm</td></tr>
     <tr><td><code>ThreatArrowRadius</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Distance of the arrow from the crosshair, in screen units</td><td class="n">70</td></tr>
-    <tr><td><code>ThreatSampleInterval</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>How often the fastest-rising enemy and the state text are worked out</td><td class="n">0.2 s</td></tr>
+    <tr><td><code>ThreatSampleInterval</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>How often the fastest-rising enemy is worked out</td><td class="n">0.2 s</td></tr>
     <tr><td><code>MinRisingRate</code></td><td class="ty">Float</td><td><code>WBP_HUD</code></td><td>Awareness must rise at least this fast, per second, for the arrow to show</td><td class="n">2</td></tr>
-    <tr><td><code>StealthStateLabels</code></td><td class="ty">Text array</td><td><code>WBP_HUD</code></td><td>The six state texts, lowest to highest</td><td>HIDDEN, CAUTIOUS, SUSPICIOUS, INVESTIGATING, SEARCHING, COMBAT</td></tr>
     <tr><td><code>SuspiciousColor</code>, <code>InvestigatingColor</code>, <code>CombatColor</code></td><td class="ty">Linear Color</td><td><code>WBP_AwarenessMarker</code></td><td>Bar colour at each stage</td><td>yellow, orange, red</td></tr>
   </table></div>
   <h3>Restyle it</h3>
-  <p>Open <code>WBP_AwarenessMarker</code> and change the <code>Icon</code> text block and the <code>Fill</code> progress bar. In <code>WBP_HUD</code>, <code>ThreatArrow</code> and <code>StealthText</code> are plain text blocks: change their font, size or text, or move <code>StealthText</code> by its slot padding. Markers are created inside the <code>MarkerLayer</code> canvas, one per squad member, and reused.</p>
+  <p>Open <code>WBP_AwarenessMarker</code> and change the <code>Icon</code> text block and the <code>Fill</code> progress bar. In <code>WBP_HUD</code>, <code>ThreatArrow</code> is a plain text block: change its font, size or text. Markers are created inside the <code>MarkerLayer</code> canvas, one per squad member, and reused.</p>
   <h3>Where the data comes from</h3>
   <div class="tw"><table>
     <tr><th>Function</th><th>On</th><th>Returns</th></tr>
