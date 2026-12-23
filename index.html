@@ -375,6 +375,8 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CanBeTakenDown(Attacker)</code></td><td>Whether a takedown is allowed right now. The base answers no; <code>BP_BaseEnemy</code> answers yes while unaware or suspicious.</td></tr>
     <tr><td><code>ReceiveTakedown(Attacker)</code></td><td>Kill silently, through <code>AC_Health</code></td></tr>
     <tr><td><code>PlayUpperBodyAnim(Anim, PlayRate)</code></td><td>Play an animation on the upper body while the legs keep moving</td></tr>
+    <tr><td><code>PlayFullBodyAnim(Anim, PlayRate)</code> → <code>HasPlayed</code></td><td>Play an animation on the whole body of the look, feet included</td></tr>
+    <tr><td><code>SetCoverPose(IsInCover, IsLow, IsLeft)</code></td><td>Show or clear the cover pose. <code>IsLow</code> picks the crouched set, <code>IsLeft</code> the left-edge idle.</td></tr>
     <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
     <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
     <tr><td><code>TraverseObstacle(Destination, Link)</code></td><td>Asked by a traversal link to vault or climb</td></tr>
@@ -565,13 +567,25 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="cover">
   <h2>Cover slots and EQS</h2>
-  <p><code>BP_CoverSlot</code> marks one place to take cover. Its forward arrow points away from the wall, towards where the user of the slot stands. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
+  <p><code>BP_CoverSlot</code> marks one place to take cover. Its forward arrow points at the wall; the user of the slot stands on the slot with the wall about 50 cm ahead. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
   <div class="tw"><table>
     <tr><th>Slot setting</th><th>Meaning</th></tr>
     <tr><td><code>IsLow</code></td><td>Low cover: the user crouches and can shoot over it. Low cover is 125 cm tall so it can still be vaulted.</td></tr>
     <tr><td><code>CanPeekLeft</code>, <code>CanPeekRight</code></td><td>Which edges allow leaning out</td></tr>
     <tr><td><code>ClaimedBy</code></td><td>Set at runtime. A claimed slot is skipped by everyone else.</td></tr>
   </table></div>
+  <h3>Cover poses</h3>
+  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it aims, moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Type</th><th>Shows when</th></tr>
+    <tr><td><code>CoverIdleLowRightAnim</code>, <code>CoverIdleLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at low cover. Left is used at a slot that only peeks left.</td></tr>
+    <tr><td><code>CoverIdleHighRightAnim</code>, <code>CoverIdleHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at high cover</td></tr>
+    <tr><td><code>CoverBlindLowRightAnim</code>, <code>CoverBlindLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from low cover without aiming</td></tr>
+    <tr><td><code>CoverBlindHighRightAnim</code>, <code>CoverBlindHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from high cover without aiming. An empty slot keeps the idle.</td></tr>
+    <tr><td><code>CoverBlindHoldTime</code></td><td class="ty">Float</td><td>Seconds the blind-fire pose stays after a shot (1.2)</td></tr>
+    <tr><td><code>CoverSlot</code></td><td class="ty">Name</td><td>Animation slot the poses play in (<code>CoverBody</code>)</td></tr>
+  </table></div>
+  <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
   <p>Enemies choose slots with environment queries. All use the generator <code>EQG_CoverSlots</code> (every unclaimed slot in range) and the context <code>EQC_Target</code> (the current target).</p>
   <div class="tw"><table>
     <tr><th>Query</th><th>Picks</th></tr>
@@ -684,24 +698,25 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td><td>empty</td></tr>
     <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
     <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
-    <tr><td><code>TakedownMontage</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AM_Takedown_BackCombo</code></td></tr>
-    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackCombo</code></td></tr>
+    <tr><td><code>TakedownAnim</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AS_StealthKillBackChokeKiller_01_Manny</code></td></tr>
+    <tr><td><code>TakedownVictimAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down, on its look</td><td><code>AS_StealthKillBackChokeVictim_01_Twin</code> on enemies, <code>_Manny</code> on the player</td></tr>
+    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down, on its body; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackChoke</code></td></tr>
     <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
     <tr><td><code>ThrowAnim</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AS_GrenadeThrowRHandFull_Manny</code></td></tr>
     <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
     <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
     <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
   </table></div>
-  <p><code>TakedownMontage</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code>, <code>MuzzleFX</code>, <code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code> and <code>ImpactSound</code> are soft references: the asset is loaded the first time it plays.</p>
+  <p><code>TakedownAnim</code>, <code>TakedownVictimAnim</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code>, the cover pose animations, <code>MuzzleFX</code>, <code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code> and <code>ImpactSound</code> are soft references: the asset is loaded the first time it plays.</p>
   <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
 
-  <h3>Animations from the kit</h3>
+  <h3 id="kit-anims">Animations from the kit</h3>
   <p>Kit animations are made for the UE5 mannequin and are converted before use. Converted animations are in <code>CoverShooter/Animations/Kit</code>.</p>
   <div class="tw"><table>
     <tr><th>Animation plays on</th><th>Skeleton it needs</th><th>Convert with</th></tr>
-    <tr><td>The character's body: <code>TakedownMontage</code>, <code>TakedownVictimMontage</code>, <code>CallOutMontage</code>, and <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of enemy weapons</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
-    <tr><td>The enemy's look: <code>ReloadAnim</code> of enemy weapons</td><td>TwinBlast skeleton</td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_TwinBlast</code></td></tr>
-    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons, and <code>ThrowAnim</code></td><td><code>SK_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_UE5_Mannequin</code></td></tr>
+    <tr><td>The character's body: <code>TakedownVictimMontage</code>, <code>CallOutMontage</code>, and <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of enemy weapons</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
+    <tr><td>The enemy's look: <code>ReloadAnim</code> of enemy weapons, <code>TakedownVictimAnim</code>, cover pose animations</td><td>TwinBlast skeleton</td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_TwinBlast</code></td></tr>
+    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons, <code>ThrowAnim</code>, <code>TakedownAnim</code>, cover pose animations</td><td><code>SK_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_UE5_Mannequin</code></td></tr>
   </table></div>
   <ol>
     <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
@@ -709,18 +724,22 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li>For a player weapon animation, retarget the result again with the retargeter of the player's look: <code>RTG_UEFN_to_UE5_Mannequin</code> for <code>BP_Manny</code>, <code>RTG_UEFN_to_Revenant</code> for <code>BP_Revenant</code>.</li>
     <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
     <li>Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the takedown animation's length.</li>
-    <li>A takedown is a pair: the attacker's animation goes in <code>TakedownMontage</code> and the victim's in <code>TakedownVictimMontage</code>. The attacker is moved to stand <code>TakedownPairDistance</code> behind the victim, facing the same way, before both play. Set that distance to the gap the pair was animated with. The attacker's animation moves the character with root motion.</li>
+    <li>A takedown is a pair: the attacker's animation goes in <code>TakedownAnim</code>, the victim's in <code>TakedownVictimAnim</code> (look) and <code>TakedownVictimMontage</code> (body). See <a href="#takedown">Takedown</a> for lining the pair up.</li>
+    <li>Animations played in the <code>FullBody</code> and <code>CoverBody</code> slots ignore root bone movement. Any travel has to be on the pelvis, or be done by moving the character.</li>
   </ol>
   <h3>Animation layers</h3>
   <p>A character's look is a separate mesh that copies the body's pose. Its animation Blueprint adds layers on top, so an animation can move the upper body while the legs keep following movement.</p>
   <div class="tw"><table>
     <tr><th>Slot</th><th>Moves</th><th>Used for</th><th>Animation Blueprint</th></tr>
+    <tr><td><code>FullBody</code></td><td>Whole body, over every other layer</td><td><code>TakedownAnim</code>, <code>TakedownVictimAnim</code></td><td><code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
     <tr><td><code>UpperBody</code></td><td>Both arms in <code>ABP_LookUpperBody</code>, right arm in <code>ABP_Revenant</code></td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td>Takedown montages, call-out, enemy fire and aim</td><td>The body</td></tr>
+    <tr><td><code>CoverBody</code></td><td>Whole body, under the upper-body layer</td><td>Cover pose animations</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td><code>TakedownVictimMontage</code>, call-out, enemy fire and aim</td><td>The body</td></tr>
   </table></div>
   <ul>
     <li><b>Play an upper-body animation.</b> Call <code>PlayUpperBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>UpperBodySlot</code> on the look, and falls back to the whole body when the character has no look.</li>
+    <li><b>Play a whole-body animation.</b> Call <code>PlayFullBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>FullBodySlot</code> on the look.</li>
     <li><b>Full upper-body attack.</b> Tick <code>IsFireAnimFullUpperBody</code> on a weapon class to play its <code>FireAnim</code> through <code>PlayUpperBodyAnim</code>. It is on for <code>BP_BaseMeleeWeapon</code>.</li>
     <li><b>Change the player's look.</b> Set <code>LookClass</code> on <code>BP_Player</code> to the look Blueprint, set that Blueprint's mesh to use <code>ABP_LookUpperBody</code> as its Anim Class, and point the player's weapon rows and <code>ThrowAnim</code> at animations on that mesh's skeleton. <code>BP_Manny</code> uses the <code>_Manny</code> animations, with the two-handed <code>AS_PistolGameAimPose_01_Manny</code>, <code>AS_RecoilRevolver_01_Manny</code> and <code>AS_PistolRecoil_01_Manny</code> for aim and fire; <code>BP_Revenant</code> uses the <code>_Rev</code> animations and <code>A_Rev_PistolAim_R</code> / <code>A_Rev_PistolFire_R</code>.</li>
     <li><b>Change what a layer moves.</b> Open the animation Blueprint and change the bone on the Layered Blend Per Bone node: the layer moves that bone and everything below it.</li>
@@ -736,12 +755,30 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><th>Rule</th><th>Value</th><th>Where</th></tr>
     <tr><td>Distance to the victim</td><td class="n">up to 150 cm</td><td><code>TakedownRange</code> in <code>DT_Stealth</code></td></tr>
     <tr><td>Player must be behind the victim</td><td class="n">within 60° of straight behind</td><td><code>TakedownHalfAngle</code></td></tr>
-    <tr><td>Player's input is locked for</td><td class="n">2.6 s</td><td><code>TakedownTime</code></td></tr>
-    <tr><td>Attacker starts this far behind the victim</td><td class="n">110 cm</td><td><code>TakedownPairDistance</code> on <code>AC_Stealth</code></td></tr>
+    <tr><td>Player's input is locked for</td><td class="n">4.0 s</td><td><code>TakedownTime</code></td></tr>
+    <tr><td>Attacker starts this far behind the victim</td><td class="n">53 cm</td><td><code>TakedownPairDistance</code> on <code>AC_Stealth</code></td></tr>
     <tr><td>Victim's state</td><td>Unaware or suspicious. Not investigating, checking on an ally or in combat.</td><td><code>CanBeTakenDown</code> on <code>BP_BaseEnemy</code></td></tr>
   </table></div>
   <div class="flow"><span><code>IA_Takedown</code></span><i>→</i><span><code>AC_Stealth.TryTakedown</code></span><i>→</i><span>Victim's <code>ReceiveTakedown</code> via <code>BPI_Combatant</code></span><i>→</i><span><code>AC_Health</code> kills it</span><i>→</i><span>Input returns after <code>TakedownTime</code></span></div>
   <p>The kill makes no noise and a dead enemy cannot finish a call-out, so the rest of the squad stays unaware. The body stays where it falls and can be found (see <a href="#bodies">Bodies</a>). To let a different kind of unit be taken down, or never be, override <code>CanBeTakenDown</code> on its class. Dispatchers on the component: <code>OnTakedownAvailable(IsAvailable)</code> and <code>OnTakedown</code>.</p>
+  <h3>Change the takedown animation</h3>
+  <p>The attacker and victim animations are a matched pair and play on the looks, whole body. All of these are in Class Defaults.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>TakedownAnim</code></td><td><code>AC_Stealth</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Attacker's animation, on the player look's skeleton</td></tr>
+    <tr><td><code>TakedownVictimAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Victim's animation, on that character's look skeleton</td></tr>
+    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Montage (Soft Reference)</td><td>The same victim animation for the body. Its length sets when the body goes limp.</td></tr>
+    <tr><td><code>TakedownPairDistance</code></td><td><code>AC_Stealth</code></td><td class="ty">Float</td><td>Gap between the two at the first frame of the pair (53)</td></tr>
+    <tr><td><code>TakedownMoveOffset</code></td><td><code>AC_Stealth</code></td><td class="ty">Vector</td><td>How far the attacker ends from where it started, X forward and Y right (-106, -25, 0)</td></tr>
+    <tr><td><code>TakedownMoveDelay</code>, <code>TakedownMoveTime</code></td><td><code>AC_Stealth</code></td><td class="ty">Float</td><td>When that move starts and how long it takes, in seconds (1.73, 1.84)</td></tr>
+    <tr><td><code>TakedownTime</code></td><td><code>DT_Stealth</code></td><td class="ty">Float</td><td>How long the player's input is locked. Match the animation's played length (4.0).</td></tr>
+  </table></div>
+  <ol>
+    <li>Convert both animations of the pair for the skeletons they play on (see <a href="#kit-anims">Animations from the kit</a>).</li>
+    <li>Set each animation's <b>Rate Scale</b> so the pair lasts the time you want, and set <code>TakedownTime</code> to that time.</li>
+    <li>Make a montage from the victim animation on the body skeleton for <code>TakedownVictimMontage</code>.</li>
+    <li>If the attacker travels during the animation, remove that travel from its pelvis and enter it in <code>TakedownMoveOffset</code>, <code>TakedownMoveDelay</code> and <code>TakedownMoveTime</code>, so the character itself moves and ends where the animation ends.</li>
+  </ol>
 </section>
 
 <section id="distraction">
