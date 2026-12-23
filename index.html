@@ -896,6 +896,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>DistractionCarry</code></td><td class="ty">Integer</td><td>How many the player starts with</td><td class="n">3</td></tr>
     <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">1500 cm</td></tr>
     <tr><td><code>DistractionThrowSpeed</code></td><td class="ty">Float</td><td>Launch speed; higher throws further</td><td class="n">1400 cm/s</td></tr>
+    <tr><td><code>ThrowReleaseTime</code></td><td class="ty">Float</td><td>Seconds into <code>ThrowAnim</code> when the object leaves the hand. Match it to the release frame of the animation.</td><td class="n">0.85 s</td></tr>
+    <tr><td><code>ThrowHandSocket</code></td><td class="ty">Name</td><td>Bone or socket on the character's visible mesh the object leaves from</td><td class="n">hand_r</td></tr>
+    <tr><td><code>ThrowStartOffset</code></td><td class="ty">Vector</td><td>Where the aiming arc starts, relative to the character (forward, right, up). Set it to where the hand is at the release frame.</td><td class="n">40, 35, 85 cm</td></tr>
   </table></div>
   <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>RefillDistractions</code> sets it back to <code>DistractionCarry</code>; <code>BP_PlayerController</code> calls it when a checkpoint is reached. <code>OnDistractionChanged(Count)</code> fires after each throw and each refill, and <code>WBP_Game</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
 </section>
