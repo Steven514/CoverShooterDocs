@@ -135,6 +135,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <a href="#states">States</a>
   <a href="#squad">Squad director and call-outs</a>
   <a href="#patrol">Patrol paths</a>
+  <a href="#spawners">Enemy spawners</a>
   <a href="#links">Vault and climb links</a>
   <a href="#cover">Cover slots and EQS</a>
   <h4>Stealth</h4>
@@ -209,7 +210,10 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
     <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Fire and aim animations, on the skeleton of the holder's look</td><td><code>AS_RecoilRevolver_01_Manny</code>, <code>AS_PistolGameAimPose_01_Manny</code></td><td><code>A_PistolFire_Additive</code>, <code>A_PistolAim_Additive</code></td></tr>
     <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Manny</code></td><td><code>AS_ReloadPistol_02_Twin</code></td></tr>
-    <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played at the hit point</td><td colspan="2">shared</td></tr>
+    <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played where a shot hits the world</td><td colspan="2"><code>P_hit_concrete_02</code></td></tr>
+    <tr><td><code>CharacterImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played where a shot hits a character. Empty uses <code>ImpactFX</code>.</td><td colspan="2"><code>P_hit_blood_03</code></td></tr>
+    <tr><td><code>ImpactDecal</code></td><td class="ty">Material (Soft Reference)</td><td>Decal material left where a shot hits the world. Empty leaves no mark. The mark fades after <code>ImpactDecalLifeSpan</code> seconds (20), set on <code>AC_HitScanAttack</code>.</td><td colspan="2"><code>Decals_2x2_Concrate</code></td></tr>
+    <tr><td><code>ImpactDecalSize</code></td><td class="ty">Float</td><td>Half size of the decal in cm</td><td class="n" colspan="2">10</td></tr>
     <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
     <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Moves the mesh so its handle is at the mesh origin, barrel along +Y and top along +Z. <code>GripOffsetR/L</code> on the character then places that point in the palm.</td><td>(0, 9, 6.5)</td><td>none</td></tr>
     <tr><td><code>ProjectileClass</code></td><td class="ty">Class (Soft Reference)</td><td>Projectile weapons only: what to spawn</td><td colspan="2">unused</td></tr>
@@ -550,6 +554,45 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   </ol>
   <p>Behaviour to know: the enemy starts from the point nearest to it, counts a point as reached within 130 cm, and skips a point it cannot reach after 25 seconds. Patrol speed is a walk. A point on top of a ledge or behind a wall works if a <a href="#links">traversal link</a> connects it. After a fight or an investigation ends, the enemy returns to its path.</p>
   <div class="note">Give a path at least two points set well apart. With its default two points 100 cm apart, an enemy in the Patrol state looks like it is standing still.</div>
+</section>
+
+<section id="spawners">
+  <h2>Enemy spawners</h2>
+  <p>Place a <code>BP_EnemySpawner</code> (<code>/Game/CoverShooter/AI</code>) in the level and set it up in its Details panel. Each spawner produces one group of enemies when its condition is met. Spawned enemies join the squad director the same way placed enemies do.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>SpawnCondition</code></td><td class="ty"><code>EN_SpawnCondition</code></td><td>When the spawner starts (see the next table)</td></tr>
+    <tr><td><code>EnemyClass</code></td><td class="ty">Class (Soft Reference)</td><td>Enemy Blueprint to spawn (<code>BP_BaseEnemy</code>)</td></tr>
+    <tr><td><code>CharacterRow</code></td><td class="ty">Name</td><td>Row of <code>DT_Characters</code> given to each enemy. None uses the <code>Enemy</code> row.</td></tr>
+    <tr><td><code>SpawnCount</code></td><td class="ty">Integer</td><td>Total enemies the spawner produces (3)</td></tr>
+    <tr><td><code>WaveSize</code></td><td class="ty">Integer</td><td>Enemies per wave (1). They appear a quarter of a second apart.</td></tr>
+    <tr><td><code>WaveDelay</code></td><td class="ty">Float</td><td>Seconds between waves (2)</td></tr>
+    <tr><td><code>MaxAlive</code></td><td class="ty">Integer</td><td>The next wave waits while this many of the spawner's enemies are alive (3)</td></tr>
+    <tr><td><code>SpawnPoints</code></td><td class="ty">Array of Actor</td><td>Where enemies appear, used in turn. Any actor works; a Target Point is enough. Empty uses the spawner's own location.</td></tr>
+    <tr><td><code>SpawnZOffset</code></td><td class="ty">Float</td><td>Height above the point at which the enemy is placed (100 cm)</td></tr>
+    <tr><td><code>PatrolPath</code></td><td class="ty"><code>BP_PatrolPath</code></td><td>Patrol path given to each enemy</td></tr>
+    <tr><td><code>IsAlertedOnSpawn</code></td><td class="ty">Boolean</td><td>Enemies start in combat with whoever set the spawner off, or with the squad's current target</td></tr>
+    <tr><td><code>CanSpawnInSight</code></td><td class="ty">Boolean</td><td>Off: a point the player's camera can see is skipped until it is out of view</td></tr>
+    <tr><td><code>IsRepeating</code></td><td class="ty">Boolean</td><td>When every enemy is dead the spawner resets and waits for its condition again</td></tr>
+  </table></div>
+  <h3>Spawn conditions</h3>
+  <div class="tw"><table>
+    <tr><th><code>SpawnCondition</code></th><th>Starts when</th><th>Its settings</th></tr>
+    <tr><td><code>LevelStart</code></td><td>The level begins</td><td><code>StartDelay</code> (seconds)</td></tr>
+    <tr><td><code>TriggerVolume</code></td><td>A character of <code>TriggerTeam</code> walks into the spawner's box</td><td><code>TriggerExtent</code> (half size of the box), <code>TriggerTeam</code> (<code>Player</code>)</td></tr>
+    <tr><td><code>AlertLevel</code></td><td>Any enemy in the squad reaches <code>RequiredAlert</code></td><td><code>RequiredAlert</code> (<code>Combat</code>)</td></tr>
+    <tr><td><code>SpawnerCleared</code></td><td>Every enemy of another spawner is dead</td><td><code>SourceSpawner</code></td></tr>
+    <tr><td><code>Timer</code></td><td><code>Interval</code> seconds after the level begins; waves are then <code>Interval</code> apart</td><td><code>Interval</code> (5)</td></tr>
+    <tr><td><code>Manual</code></td><td>Another Blueprint calls <code>StartSpawning</code> on it</td><td>none</td></tr>
+  </table></div>
+  <p><code>StartSpawning</code> works with any condition, so a cutscene or objective can set a spawner off early. <code>BP_SpawnerSwitch</code> is a ready-made caller: a box that calls <code>StartSpawning</code> on its <code>TargetSpawner</code> when a character of its <code>TriggerTeam</code> walks in.</p>
+  <div class="tw"><table>
+    <tr><th>Read from a spawner</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>IsSpawning</code></td><td class="ty">Boolean</td><td>Started and not yet cleared</td></tr>
+    <tr><td><code>IsCleared</code></td><td class="ty">Boolean</td><td>All its enemies were spawned and are dead</td></tr>
+    <tr><td><code>OnWaveSpawned(Count)</code></td><td class="ty">Event dispatcher</td><td>A wave has finished appearing</td></tr>
+    <tr><td><code>OnCleared</code></td><td class="ty">Event dispatcher</td><td>The last enemy died</td></tr>
+  </table></div>
 </section>
 
 <section id="links">
@@ -959,14 +1002,14 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <p><code>/Game/Levels/L_TestGym</code> has eight walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
-    <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb</td></tr>
+    <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb. Vaults from 0.5 to 1.25 m, thin and thick walls, hurdles in a row, a table with a step down, climbs from 1.5 to 2.5 m, and 1 m / 2 m / 3 m steps ending in a drop</td></tr>
     <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
     <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
     <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
-    <tr><td>8 · Vault and climb course</td><td>A thin and a thick 1 m wall side by side, three 0.75 m hurdles in a row, 1 m / 2 m / 3 m steps ending in a drop, a 2.5 m wall to climb and cross, and a 1.25 m table with a step down</td></tr>
+    <tr><td>8 · Enemy spawners</td><td>Six rooms, one <code>BP_EnemySpawner</code> per spawn condition: level start, trigger volume, alert level, spawner cleared, timer, and a <code>BP_SpawnerSwitch</code> for manual</td></tr>
   </table></div>
 </section>
 
