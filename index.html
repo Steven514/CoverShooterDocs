@@ -149,6 +149,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h4>Other</h4>
   <a href="#support">Checkpoints, HUD</a>
   <a href="#controls">Controls</a>
+  <a href="#glyphs">Button icons</a>
   <a href="#perf">Performance</a>
   <a href="#gym">Test gym</a>
   </div>
@@ -994,6 +995,37 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Show cover debug</td><td><code>IA_CoverDebug</code></td><td>K</td><td>none</td></tr>
   </table></div>
   <p>Every action is mapped in one mapping context, <code>IMC_CoverShooter</code>, in <code>/Game/Input</code>. To rebind, open it and change the key on the action's row. To add a button, create an Input Action in <code>CoverShooter/Input</code>, map it in <code>IMC_CoverShooter</code>, and handle its event in <code>BP_PlayerController</code>, which calls the matching function on the pawn, its weapon (through <code>GetWeapon</code>) or its components.</p>
+</section>
+
+<section id="glyphs">
+  <h2>Button icons</h2>
+  <p>On-screen prompts show the icon of the button bound to an Input Action, and swap between keyboard and controller icons as soon as the player uses the other device. This is Common UI's input system: each device has a controller data Blueprint that maps keys to icon textures.</p>
+  <div class="tw"><table>
+    <tr><th>Asset</th><th>What it holds</th></tr>
+    <tr><td><code>BP_ControllerData_Keyboard</code></td><td>Every keyboard key and mouse button</td></tr>
+    <tr><td><code>BP_ControllerData_Xbox</code></td><td>Xbox controller buttons, sticks and D-pad</td></tr>
+    <tr><td><code>BP_ControllerData_PlayStation</code></td><td>PlayStation controller buttons, sticks and D-pad</td></tr>
+    <tr><td><code>BP_ControllerData_Switch</code></td><td>Switch controller buttons, sticks and D-pad</td></tr>
+    <tr><td><code>CoverShooter/UI/Glyphs</code></td><td>The icon textures, one folder per device (<code>Keyboard</code>, <code>Xbox</code>, <code>PlayStation</code>, <code>Switch</code>) plus <code>Gamepad</code> for the stick icons all controllers share</td></tr>
+  </table></div>
+  <p>The Blueprints are in <code>CoverShooter/UI/Input</code> and are registered in Project Settings &rarr; Game &rarr; Common Input &rarr; Windows, under Controller Data. The default gamepad there is <code>Xbox</code>.</p>
+  <h3>Show an icon in a widget</h3>
+  <ol>
+    <li>Add a <b>Common Action Widget</b> to the widget.</li>
+    <li>Call <code>SetEnhancedInputAction</code> on it with the Input Action, for example <code>IA_Cover</code>.</li>
+  </ol>
+  <p>The widget looks up the key mapped to that action in <code>IMC_CoverShooter</code> for the device in use, so rebinding an action changes its icon. <code>WBP_Game</code> does this for the cover and takedown prompt: <code>SetCoverPrompt(PromptText, IsShown, Action)</code> sets the text and the icon on <code>PromptGlyph</code>.</p>
+  <h3>Change an icon</h3>
+  <p>Open the device's controller data Blueprint, find the key in <code>Input Brush Data Map</code> under Class Defaults, and set its brush image. To add a key that has no icon yet, add an entry with the key and a brush.</p>
+  <h3>Choose the controller icon set</h3>
+  <p>The pause menu button <b>Controller icons</b> cycles Xbox, PlayStation and Switch. It calls <code>CycleGamepadGlyphs</code> on <code>HUD_CoverShooter</code>. To set it from elsewhere, call <code>SetGamepadGlyphs</code> on the HUD with an <code>EN_GamepadGlyphs</code> value; the current choice is <code>GamepadGlyphs</code>.</p>
+  <h3>Add another controller</h3>
+  <ol>
+    <li>Import its icons into a new folder under <code>CoverShooter/UI/Glyphs</code>.</li>
+    <li>Duplicate <code>BP_ControllerData_Xbox</code>, set <code>Gamepad Name</code> to the new name and point each key's brush at the new icons.</li>
+    <li>Add the Blueprint to Controller Data in the Common Input project settings.</li>
+    <li>Add the name to <code>EN_GamepadGlyphs</code> and to <code>SetGamepadGlyphs</code>, <code>CycleGamepadGlyphs</code> and <code>GetGamepadGlyphsLabel</code> on <code>HUD_CoverShooter</code>.</li>
+  </ol>
 </section>
 
 <section id="perf">
