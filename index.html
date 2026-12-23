@@ -1011,6 +1011,15 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
     <tr><td>8 · Enemy spawners</td><td>Six rooms, one <code>BP_EnemySpawner</code> per spawn condition: level start, trigger volume, alert level, spawner cleared, timer, and a <code>BP_SpawnerSwitch</code> for manual</td></tr>
   </table></div>
+  <h3>Warp pads</h3>
+  <p>The gym starts at a row of eight <code>BP_WarpPad</code> actors (<code>/Game/CoverShooter/Level</code>), one per lane, labelled on the floor. Step on a pad to arrive at the start of that lane. Each lane has a <b>BACK TO START</b> pad on its left side that returns to the row.</p>
+  <p>To add a warp anywhere, place a <code>BP_WarpPad</code> and set these in its Details panel:</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>Destination</code></td><td class="ty">Actor</td><td>Where the character arrives, facing the way this actor faces. A Target Point is enough.</td></tr>
+    <tr><td><code>TriggerTeam</code></td><td class="ty"><code>EN_Team</code></td><td>Team that the pad moves (<code>Player</code>)</td></tr>
+    <tr><td><code>ArrivalHeight</code></td><td class="ty">Float</td><td>Height above <code>Destination</code> at which the character is placed (100 cm)</td></tr>
+  </table></div>
 </section>
 
 </main>
