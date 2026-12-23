@@ -378,6 +378,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>PlayFullBodyAnim(Anim, PlayRate)</code> → <code>HasPlayed</code></td><td>Play an animation on the whole body of the look, feet included</td></tr>
     <tr><td><code>SetCoverPose(IsInCover, IsLow, IsLeft)</code></td><td>Show or clear the cover pose. <code>IsLow</code> picks the crouched set, <code>IsLeft</code> the left-edge idle.</td></tr>
     <tr><td><code>SetCoverAnchor(Location, Yaw, IsEntering)</code></td><td>Where to stand and which way to face for the next cover pose. <code>IsEntering</code> true plays the enter animation.</td></tr>
+    <tr><td><code>SetCoverWalk(Direction, Speed)</code></td><td>Show the walk along the wall: <code>Direction</code> 1 right, -1 left, 0 back to the idle. <code>Speed</code> is the ground speed in cm per second, used to time the steps.</td></tr>
     <tr><td><code>SetCoverPeek(IsPeeking)</code></td><td>Step out of the cover pose to shoot, or step back in. Returns <code>HasPeeked</code>, false when the character is not in a cover pose.</td></tr>
     <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
     <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
@@ -592,14 +593,26 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverExitLowRightAnim</code>, <code>CoverExitLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving low cover while standing still</td></tr>
     <tr><td><code>CoverExitHighRightAnim</code>, <code>CoverExitHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving high cover while standing still</td></tr>
     <tr><td><code>CoverTransitionPlayRate</code></td><td class="ty">Float</td><td>Speed of the enter and exit animations (1.3)</td></tr>
+    <tr><td><code>CoverExitStepBack</code></td><td class="ty">Float</td><td>Distance the character steps back from the wall during the exit animation (55 cm), so its weapon clears the wall</td></tr>
     <tr><td><code>CoverSnapRange</code></td><td class="ty">Float</td><td>The character slides onto the stand location when it is within this distance (60 cm)</td></tr>
     <tr><td><code>CoverSnapTime</code></td><td class="ty">Float</td><td>Seconds the slide takes (0.3)</td></tr>
     <tr><td><code>CoverWallLean</code></td><td class="ty">Float</td><td>How far the look shifts toward the wall while in the pose, so its back touches. 12 cm on the player, 3 cm on enemies.</td></tr>
     <tr><td><code>CoverWallLeanSpeed</code></td><td class="ty">Float</td><td>Speed of that shift in cm per second (40)</td></tr>
-    <tr><td><code>CoverIdleClothScale</code></td><td class="ty">Float</td><td>How far cloth on the look may swing while in the pose, as a share of normal (0.1). Keeps a coat out of the wall.</td></tr>
+    <tr><td><code>CoverIdleClothScale</code></td><td class="ty">Float</td><td>How much cloth on the look may move while in the pose, as a share of normal (0.1). Keeps a coat out of the wall.</td></tr>
     <tr><td><code>CoverSlot</code></td><td class="ty">Name</td><td>Animation slot the poses play in (<code>CoverBody</code>)</td></tr>
   </table></div>
   <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. An enter animation starts standing at the character's centre and ends in the idle; an exit animation is the reverse. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
+  <h3>Walking along cover</h3>
+  <p>While the player is in a cover pose, moving left or right walks along the wall. The character keeps its back to the wall, stays on the wall line and passes from slot to slot, so a wall needs a slot about every 100 cm. It stops at the stand location of the last slot, and settles wherever the player lets go. Moving away from the wall leaves cover as usual. A slot with a peek edge has no walk room on that side; a slot without one has <code>WallWalkReach</code> on each side. Enemies skip high slots that have no peek edge, since they cannot shoot from them.</p>
+  <div class="tw"><table>
+    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>WallWalkSpeed</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Speed along the wall in cm per second (110)</td></tr>
+    <tr><td><code>WallWalkReach</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>How far to each side of a slot the character can walk and settle (60 cm)</td></tr>
+    <tr><td><code>WallWalkMaxGap</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>The walk only starts within this distance of the wall line (35 cm)</td></tr>
+    <tr><td><code>CoverWalkLowRightAnim</code>, <code>CoverWalkLowLeftAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Walk loops at low cover. In-place loops facing the wall.</td></tr>
+    <tr><td><code>CoverWalkHighRightAnim</code>, <code>CoverWalkHighLeftAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Walk loops at high cover</td></tr>
+    <tr><td><code>CoverWalkClipSpeed</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Float</td><td>Ground speed the walk loops were made for (80). The loop plays faster or slower to match <code>WallWalkSpeed</code>; change this if the feet slide.</td></tr>
+  </table></div>
   <h3>Peeking</h3>
   <p>Aiming from a cover pose plays a peek: the character steps out of cover, aims and fires as normal, and steps back in when it stops aiming. Low cover stands up over the top. High cover steps around the right edge, or the left edge at a slot that only peeks left. The player's <code>AC_Cover</code> and the enemy task <code>STT_PeekAndFire</code> both ask for it with the <code>SetCoverPeek</code> message. The step itself is on <code>BP_BaseCombatCharacter</code>, which moves the character by the offset while the animation plays.</p>
   <div class="tw"><table>
@@ -611,7 +624,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover, measured from the stand location. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
     <tr><td><code>CoverPeekHighRightOffset</code>, <code>CoverPeekHighLeftOffset</code></td><td class="ty">Vector</td><td>How far the character moves around each edge of high cover</td></tr>
     <tr><td><code>CoverPeekPlayRate</code></td><td class="ty">Float</td><td>Speed of the step out and back (1.0)</td></tr>
-    <tr><td><code>CoverPeekClothScale</code></td><td class="ty">Float</td><td>How far cloth on the look may swing during a peek, as a share of normal (0.35). Use 1.0 for full swing.</td></tr>
+    <tr><td><code>CoverPeekClothScale</code></td><td class="ty">Float</td><td>How much cloth on the look may move during a peek, as a share of normal (0.1). Use 1.0 for full movement.</td></tr>
     <tr><td><code>CoverArmsAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Pistol hold laid over the arms during high-cover idles and every peek step</td></tr>
     <tr><td><code>CoverArmsSlot</code></td><td class="ty">Name</td><td>Animation slot the pistol hold plays in (<code>CoverArms</code>)</td></tr>
   </table></div>
@@ -933,7 +946,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb</td></tr>
-    <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, vault over low cover</td></tr>
+    <tr><td>2 · Cover</td><td>Low and high cover slots, peeking, walking along a low wall and a long high wall, vault over low cover</td></tr>
     <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
     <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
     <tr><td>5 · Combat</td><td>Three enemies with cover, for a full fight</td></tr>
