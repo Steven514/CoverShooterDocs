@@ -158,7 +158,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="top">
   <h1>How to change, extend and work with the cover shooter</h1>
-  <p class="lead">Everything gameplay-related sits under <code>/Game/CoverShooter</code>. Numbers live in three data tables. Shared behaviour lives on base classes and components. Children and table rows only supply data.</p>
+  <p class="lead">Everything gameplay-related sits under <code>CoverShooter</code>. Numbers live in three data tables. Shared behaviour lives on base classes and components. Children and table rows only supply data.</p>
   <div class="quick">
     <a href="#numbers"><b>Change a number</b><span>Damage, health, detection speed</span></a>
     <a href="#new-weapon"><b>Add a weapon</b><span>One table row and one child Blueprint</span></a>
@@ -183,9 +183,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_Cover</code>, <code>BP_CoverSlot</code></td></tr>
     <tr><td><code>ThirdPersonKit</code></td><td>Art and audio: weapon meshes (<code>Meshes</code>), sound cues (<code>Audio</code>), particle effects (<code>Particles</code>) and their materials and textures</td></tr>
     <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
-    <tr><td><code>CoverShooter/UI</code>, <code>/Game/UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_Game</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
-    <tr><td><code>/Game/Blueprints</code></td><td>Epic's sample: <code>BP_PlayerController</code> (the player controller: handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>AC_TraversalLogic</code> (vault and climb)</td></tr>
-    <tr><td><code>/Game/Levels</code></td><td><code>L_CoverArena</code> (play space), <code>L_TestGym</code> (one lane per mechanic)</td></tr>
+    <tr><td><code>CoverShooter/UI</code>, <code>UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_Game</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
+    <tr><td><code>Blueprints</code></td><td>Epic's sample: <code>BP_PlayerController</code> (the player controller: handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>AC_TraversalLogic</code> (vault and climb)</td></tr>
+    <tr><td><code>Levels</code></td><td><code>L_CoverArena</code> (play space), <code>L_TestGym</code> (one lane per mechanic)</td></tr>
   </table></div>
 </section>
 
@@ -266,7 +266,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h3>Values that are not in a table</h3>
   <div class="tw"><table>
     <tr><th>Where</th><th>What</th></tr>
-    <tr><td><code>BP_SquadDirector</code> defaults</td><td><code>MaxTokens</code> (3): how many enemies may shoot at once. <code>CallOutCombatRange</code>, <code>ShareSuspicionRange</code>: read from the stealth row at begin play. <code>CallOutHearRange</code> (3000 cm): how far a call-out is heard. <code>IsAwarenessDebugShown</code>: draws each enemy's awareness. <code>StealthRow</code>: which <code>DT_Stealth</code> row supplies the call-out and sharing ranges. <code>IsCheckOnAllyEnabled</code> (off): radio checks for missing squad mates.</td></tr>
+    <tr><td><code>BP_SquadDirector</code> defaults</td><td><code>MaxTokens</code> (2): how many enemies may shoot at once. <code>SquadRadius</code>, <code>CallOutCombatRange</code>, <code>CallOutHearRange</code>, <code>ShareSuspicionRange</code>: the squad ranges, listed under <a href="#squad">Squad director</a>. <code>IsAwarenessDebugShown</code>: draws each enemy's awareness. <code>StealthRow</code>: which <code>DT_Stealth</code> row supplies <code>RadioCheckInterval</code>. <code>IsCheckOnAllyEnabled</code> (off): radio checks for missing squad mates.</td></tr>
     <tr><td><code>BP_BaseCombatCharacter</code> defaults</td><td>Rig setup per child: <code>LookClass</code>, <code>HandSocketR/L</code>, <code>GripOffsetR/L</code>, <code>HideVisualBone</code>. Empty sound and effect slots (see <a href="#noise">Noise</a>). Animation budget: <code>AnimFarDistance</code>, <code>AnimFarInterval</code>, <code>AnimOffscreenInterval</code>.</td></tr>
     <tr><td><code>BP_PatrolPath</code> instance</td><td><code>WaitTime</code> (1.5 s) at each point</td></tr>
     <tr><td><code>BP_CoverSlot</code> instance</td><td><code>IsLow</code>, <code>CanPeekLeft</code>, <code>CanPeekRight</code></td></tr>
@@ -551,7 +551,11 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="squad">
   <h2>Squad director, tokens and call-outs</h2>
-  <p><code>BP_SquadDirector</code> is one actor per level that coordinates the enemies. Brains register with it on begin play.</p>
+  <p><code>BP_SquadDirector</code> coordinates one squad of enemies. Tokens, flanking, call-outs, caution, alarms and bodies all stay inside one squad. On begin play each brain registers with the nearest director whose <code>SquadRadius</code> reaches it; an enemy outside every radius joins the director whose <code>SquadRadius</code> is 0. Spawners and thrown distractions pick their director the same way, by their own position.</p>
+  <ul>
+    <li><b>One squad for the whole level.</b> Place one director and leave <code>SquadRadius</code> at 0.</li>
+    <li><b>A squad per fight.</b> Place a director in the middle of each fight and set its <code>SquadRadius</code> to cover that fight's enemies and spawners. Keep one director at 0 for everyone else.</li>
+  </ul>
   <ul>
     <li><b>Attack tokens.</b> An enemy must hold a token to peek and shoot. <code>MaxTokens</code> is 2, so at most two enemies fire at once and the rest hunker. Raise it for a harder fight. Functions: <code>RequestToken</code>, <code>ReleaseToken</code>.</li>
     <li><b>Flanking.</b> One enemy at a time may flank. <code>RequestFlank</code>, <code>ReleaseFlank</code>.</li>
@@ -561,6 +565,15 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <li><b>Search points.</b> <code>ClaimSearchPoint(Location, Spacing)</code> answers whether a searching enemy may take a point. It refuses a point within <code>Spacing</code> of one claimed in the last 30 s.</li>
     <li><b>Deaths.</b> <code>ReportDeath</code> frees a dead member's token and flank, and lists the body as unfound when the squad was not fighting. <code>RaiseAlarm</code> and <code>RunRadioCheck</code> are covered under <a href="#bodies">Bodies</a>.</li>
   </ul>
+  <h3>Squad ranges</h3>
+  <p>Set these in <code>BP_SquadDirector</code> Class Defaults, or on one placed director to change a single squad.</p>
+  <div class="tw"><table>
+    <tr><th>Setting</th><th>Type</th><th>Effect</th><th>Default</th></tr>
+    <tr><td><code>SquadRadius</code></td><td class="ty">Float</td><td>Enemies, spawners and distractions within this distance of the director belong to it. 0 takes everyone no other director reaches.</td><td class="n">0</td></tr>
+    <tr><td><code>CallOutCombatRange</code></td><td class="ty">Float</td><td>Squad mates this close to a call-out get the target and join the fight</td><td class="n">2500 cm</td></tr>
+    <tr><td><code>CallOutHearRange</code></td><td class="ty">Float</td><td>Squad mates this close to a call-out run to it and investigate</td><td class="n">3000 cm</td></tr>
+    <tr><td><code>ShareSuspicionRange</code></td><td class="ty">Float</td><td>How far a suspicious enemy can make its nearest squad mate turn and watch</td><td class="n">1000 cm</td></tr>
+  </table></div>
 </section>
 
 <section id="patrol">
@@ -579,7 +592,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="spawners">
   <h2>Enemy spawners</h2>
-  <p>Place a <code>BP_EnemySpawner</code> (<code>/Game/CoverShooter/AI</code>) in the level and set it up in its Details panel. Each spawner produces one group of enemies when its condition is met. Spawned enemies join the squad director the same way placed enemies do.</p>
+  <p>Place a <code>BP_EnemySpawner</code> (<code>CoverShooter/AI</code>) in the level and set it up in its Details panel. Each spawner produces one group of enemies when its condition is met. Spawned enemies join the squad director the same way placed enemies do.</p>
   <div class="tw"><table>
     <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
     <tr><td><code>SpawnCondition</code></td><td class="ty"><code>EN_SpawnCondition</code></td><td>When the spawner starts (see the next table)</td></tr>
@@ -773,7 +786,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td><code>ShadowFactor</code></td><td class="ty">Float</td><td>Target inside a <code>BP_ShadowVolume</code> (see <a href="#shadow">Shadow volumes</a>)</td><td class="n">×0.4</td></tr>
   </table></div>
   <p>The sight sense that feeds the meter is on the AI Perception component of <code>BP_BaseEnemyController</code>, under Senses Config → AI Sight config: Sight Radius 1500 cm, Lose Sight Radius 2500 cm (a target already seen is kept out to this distance), Peripheral Vision Half Angle 70°. Keep Sight Radius and the half angle the same as <code>SightRadius</code> and <code>SightHalfAngle</code> in <code>DT_Stealth</code>.</p>
-  <p>Gunshots report a noise event, which sets <code>HasHeardNoise</code> and sends unaware enemies running to Investigate. Being shot puts an enemy straight into combat against the attacker. To watch the meter in play, turn on <code>IsAwarenessDebugShown</code> on the level's <code>BP_SquadDirector</code>.</p>
+  <p>Gunshots report a noise event, which sets <code>HasHeardNoise</code> and sends unaware enemies running to Investigate. Being shot puts an enemy straight into combat against the attacker. To watch the meter in play, turn on <code>IsAwarenessDebugShown</code> in <code>BP_SquadDirector</code> Class Defaults.</p>
   <h3>What the player sees at each level</h3>
   <div class="tw"><table>
     <tr><th>Level</th><th>Weapon</th><th>Bark (text above the head)</th></tr>
@@ -961,7 +974,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="feedback">
   <h2>Stealth feedback on the HUD</h2>
-  <p><code>WBP_Game</code> shows two things, both read from the level's <code>BP_SquadDirector</code>. Each has its own switch on <code>WBP_Game</code>.</p>
+  <p><code>WBP_Game</code> shows two things, both read from every <code>BP_SquadDirector</code> in the level. Each has its own switch on <code>WBP_Game</code>.</p>
   <div class="tw"><table>
     <tr><th>Element</th><th>What the player sees</th><th>Switch</th></tr>
     <tr><td>Awareness marker</td><td>A "?" and a bar above an enemy that is noticing someone. The bar is that enemy's awareness. It turns to a full bar when the enemy investigates or searches, and to "!" in combat.</td><td><code>CanShowAwarenessMarkers</code></td></tr>
@@ -980,7 +993,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   <h3>Where the data comes from</h3>
   <div class="tw"><table>
     <tr><th>Function</th><th>On</th><th>Returns</th></tr>
-    <tr><td><code>GetMembers</code></td><td><code>BP_SquadDirector</code></td><td>Every registered brain</td></tr>
+    <tr><td><code>GetMembers</code></td><td><code>BP_SquadDirector</code></td><td>Every brain in that squad</td></tr>
+    <tr><td><code>GetLevelMembers</code></td><td><code>BP_SquadDirector</code></td><td>Every brain in every squad</td></tr>
+    <tr><td><code>FindDirectorFor</code></td><td><code>BP_SquadDirector</code></td><td>The director that owns a location</td></tr>
     <tr><td><code>GetSquadAlertRank</code></td><td><code>BP_SquadDirector</code></td><td>The highest rank among living members</td></tr>
     <tr><td><code>GetAwareness</code></td><td><code>AC_EnemyBrain</code></td><td>0 to 100</td></tr>
     <tr><td><code>GetAlertRank</code></td><td><code>AC_EnemyBrain</code></td><td>0 Unaware, 1 Cautious, 2 Suspicious, 3 Investigating, 4 Searching, 5 Combat. A dead enemy is 0.</td></tr>
@@ -1019,7 +1034,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Pause</td><td><code>IA_Pause</code></td><td>P, Tab</td><td>Start</td></tr>
     <tr><td>Show cover debug</td><td><code>IA_CoverDebug</code></td><td>K</td><td>none</td></tr>
   </table></div>
-  <p>Every action is mapped in one mapping context, <code>IMC_CoverShooter</code>, in <code>/Game/Input</code>. To rebind, open it and change the key on the action's row. To add a button, create an Input Action in <code>CoverShooter/Input</code>, map it in <code>IMC_CoverShooter</code>, and handle its event in <code>BP_PlayerController</code>, which calls the matching function on the pawn, its weapon (through <code>GetWeapon</code>) or its components.</p>
+  <p>Every action is mapped in one mapping context, <code>IMC_CoverShooter</code>, in <code>Input</code>. To rebind, open it and change the key on the action's row. To add a button, create an Input Action in <code>CoverShooter/Input</code>, map it in <code>IMC_CoverShooter</code>, and handle its event in <code>BP_PlayerController</code>, which calls the matching function on the pawn, its weapon (through <code>GetWeapon</code>) or its components.</p>
 </section>
 
 <section id="glyphs">
@@ -1076,7 +1091,7 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 <section id="gym">
   <h2>Test gym</h2>
-  <p><code>/Game/Levels/L_TestGym</code> has eight walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
+  <p><code>Levels/L_TestGym</code> has eight walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
   <div class="tw"><table>
     <tr><th>Lane</th><th>Tests</th></tr>
     <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb. Vaults from 0.5 to 1.25 m, thin and thick walls, hurdles in a row, a table with a step down, climbs from 1.5 to 2.5 m, and 1 m / 2 m / 3 m steps ending in a drop</td></tr>
@@ -1099,9 +1114,9 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
     <tr><td>Mixed squad</td><td>Two shooters and two <code>BP_MeleeEnemy</code></td></tr>
     <tr><td>Open ground</td><td>Two shooters in a room with no cover, so they fight from the open</td></tr>
   </table></div>
-  <p>To add a fight: wall off a room, place <code>BP_Cover</code> pieces and enemies in it, add a Nav Mesh Bounds Volume over the floor, place a Target Point at the entrance, and add a <code>BP_WarpPad</code> to the row with that Target Point as its <code>Destination</code>. Keep rooms at least <code>CallOutHearRange</code> apart.</p>
+  <p>To add a fight: wall off a room, place <code>BP_Cover</code> pieces and enemies in it, add a Nav Mesh Bounds Volume over the floor, place a <code>BP_SquadDirector</code> in the middle with a <code>SquadRadius</code> that covers the room, place a Target Point at the entrance, and add a <code>BP_WarpPad</code> to the row with that Target Point as its <code>Destination</code>. Keep rooms far enough apart that one room's <code>SquadRadius</code> does not reach the next.</p>
   <h3>Warp pads</h3>
-  <p>The gym starts at a row of eight <code>BP_WarpPad</code> actors (<code>/Game/CoverShooter/Level</code>), one per lane, labelled on the floor. Step on a pad to arrive at the start of that lane. Each lane has a <b>BACK TO START</b> pad on its left side that returns to the row.</p>
+  <p>The gym starts at a row of eight <code>BP_WarpPad</code> actors (<code>CoverShooter/Level</code>), one per lane, labelled on the floor. Step on a pad to arrive at the start of that lane. Each lane has a <b>BACK TO START</b> pad on its left side that returns to the row.</p>
   <p>To add a warp anywhere, place a <code>BP_WarpPad</code> and set these in its Details panel:</p>
   <div class="tw"><table>
     <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
