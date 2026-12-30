@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover shooter tech guide: Stealth: Noise and hearing</title>
+<meta name="claude:search" content="Technical guide to a Blueprint cover shooter built in Unreal Engine 5.9. It explains where the tuning numbers live in data tables, how the weapon, character, health, cover and enemy AI systems connect, and gives step-by-step recipes for adding a weapon, a unit, a patrol path and a traversal link. A long reference document with a section menu, tables and a class diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed section menu on the left, one reading column on the right; asset names always in mono so they can be searched in the Content Browser. */
+:root {
+  --bg: #f3f4f1;
+  --panel: #ffffff;
+  --ink: #1c2422;
+  --muted: #5b6763;
+  --line: #d5dad6;
+  --accent: #0d6b5f;
+  --accent-soft: #dcefe9;
+  --warn: #9a5a00;
+  --warn-soft: #fbefd6;
+  --code-bg: #e9ece8;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+    --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+  --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 16px 28px 24px; border-right: 1px solid var(--line); }
+nav .brand { font-family: var(--f-display); font-size: 26px; font-weight: 700; line-height: 1.05; margin-bottom: 4px; }
+nav .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+nav h4 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+nav a { display: block; padding: 4px 8px; margin-left: -8px; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+nav a:hover { background: var(--accent-soft); }
+nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding: 36px 40px 80px; min-width: 0; }
+section { max-width: 820px; margin-bottom: 56px; }
+h1 { font-family: var(--f-display); font-size: 46px; line-height: 1.02; margin: 0 0 10px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 31px; line-height: 1.1; margin: 0 0 12px; padding-top: 14px; border-top: 3px solid var(--ink); text-wrap: balance; }
+h3 { font-size: 17px; margin: 26px 0 8px; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+code, .a { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
+li { margin-bottom: 5px; }
+ol.steps { list-style: none; padding: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 10px 0 10px 46px; border-bottom: 1px solid var(--line); margin: 0; }
+ol.steps li ul, ol li ul { margin: 6px 0 2px; padding-left: 22px; }
+ol.steps li ul li, ol li ul li { margin-bottom: 2px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--panel); font-family: var(--f-display); font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+.tw { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code, th code { white-space: nowrap; overflow-wrap: normal; }
+th { white-space: nowrap; }
+td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.note b { color: var(--warn); }
+.ty { color: var(--muted, inherit); font-size: 13px; white-space: nowrap; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 0; }
+.quick a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; text-decoration: none; color: var(--ink); }
+.quick a:hover { border-color: var(--accent); }
+.quick b { display: block; font-size: 15px; }
+.quick span { color: var(--muted); font-size: 13.5px; }
+/* class tree */
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin: 0 0 14px; overflow-x: auto; }
+.tree .row { display: flex; gap: 14px; justify-content: center; min-width: 560px; }
+.tree .col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 8px 12px; background: var(--bg); text-align: center; min-width: 200px; }
+.box .nm { font-family: var(--f-mono); font-size: 13.5px; font-weight: 500; }
+.box .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.box .comp { margin-top: 6px; font-family: var(--f-mono); font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 2px 6px; display: inline-block; }
+.box.leaf { border-style: dashed; border-color: var(--muted); }
+.t3 { min-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.g3 .col { padding: 0 7px; }
+.g3 .s2 { grid-column: span 2; }
+.g3 .s3 { grid-column: span 3; }
+.t3 .bar { min-width: 0; margin-right: 0; }
+.stem { width: 1.5px; height: 18px; background: var(--ink); }
+.bar { height: 1.5px; background: var(--ink); width: 50%; min-width: 280px; margin: 0 auto; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+.flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; }
+.flow i { color: var(--muted); font-style: normal; }
+.st { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 9px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.st.w { background: var(--warn-soft); color: var(--warn); }
+.meter { display: flex; height: 30px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); margin: 6px 0 4px; font-size: 12.5px; font-weight: 600; max-width: 640px; }
+.meter div { display: grid; place-items: center; color: var(--ink); }
+.meter .m1 { width: 25%; background: var(--code-bg); }
+.meter .m2 { width: 35%; background: var(--warn-soft); }
+.meter .m3 { width: 40%; background: var(--warn); color: var(--panel); }
+.ticks { display: flex; max-width: 640px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 200px minmax(0, 1fr); }
+  nav { padding: 20px 10px 20px 14px; }
+  nav a { font-size: 13.5px; }
+  main { padding: 24px 18px 60px; }
+  h1 { font-size: 36px; }
+}
+@media (max-width: 520px) {
+  .shell { grid-template-columns: 1fr; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 16px; }
+  nav .links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  nav h4 { width: 100%; margin: 10px 0 2px; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 36px; }
+}
+nav h4 a { all: unset; cursor: pointer; }
+nav h4 a:hover { text-decoration: underline; }
+nav h4 a[aria-current] { color: var(--accent); }
+nav .links > a[aria-current] { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Sections">
+  <div class="links">
+  <h4><a href="project-setup.html">Start</a></h4>
+  <a href="project-setup.html">Project setup</a>
+  <a href="index.html#map">Where things live</a>
+  <h4><a href="weapons.html">Weapons</a></h4>
+  <a href="weapons.html">How weapons work</a>
+  <a href="weapons-stats.html">Editing weapon stats</a>
+  <a href="weapons-new-weapon.html">Creating a weapon</a>
+  <a href="weapons-starting-weapons.html">Set starting weapons</a>
+  <h4><a href="grenades.html">Grenades</a></h4>
+  <a href="grenades.html">Grenades</a>
+  <a href="grenades-stats.html">Editing grenade stats</a>
+  <h4><a href="characters.html">Characters</a></h4>
+  <a href="characters.html">Base character and health</a>
+  <a href="characters-stats.html">Editing unit stats</a>
+  <a href="characters-new-unit.html">Add a unit</a>
+  <a href="characters-faces.html">Faces</a>
+  <h4><a href="enemy-ai.html">Enemy AI</a></h4>
+  <a href="enemy-ai.html">Brain and state tree</a>
+  <a href="enemy-ai-states.html">States</a>
+  <a href="enemy-ai-squad.html">Squad director and call-outs</a>
+  <a href="enemy-ai-patrol.html">Patrol paths</a>
+  <a href="enemy-ai-spawners.html">Enemy spawners</a>
+  <a href="enemy-ai-links.html">Vault and climb links</a>
+  <a href="enemy-ai-avoidance.html">Avoidance</a>
+  <a href="enemy-ai-stats.html">Editing enemy AI stats</a>
+  <h4><a href="cover.html">Cover</a></h4>
+  <a href="cover.html">Cover pieces and slots</a>
+  <a href="cover-poses.html">Cover poses</a>
+  <a href="cover-dash.html">Dashing between covers</a>
+  <a href="cover-destructible.html">Destructible cover</a>
+  <a href="cover-blind-fire.html">Blind fire</a>
+  <a href="cover-peek.html">Peeking</a>
+  <a href="cover-eqs.html">Environment queries</a>
+  <a href="cover-stats.html">Editing cover stats</a>
+  <h4><a href="stealth.html" aria-current="page">Stealth</a></h4>
+  <a href="stealth.html">Overview</a>
+  <a href="stealth-awareness.html">Awareness and alert levels</a>
+  <a href="stealth-shadow.html">Shadow volumes</a>
+  <a href="stealth-noise.html" aria-current="page">Noise and hearing</a>
+  <a href="stealth-takedown.html">Takedown</a>
+  <a href="stealth-distraction.html">Distraction throw</a>
+  <a href="stealth-bodies.html">Dead bodies</a>
+  <a href="stealth-drag.html">Dragging</a>
+  <a href="stealth-feedback.html">HUD feedback</a>
+  <a href="stealth-stats.html">Editing stealth stats</a>
+  <h4><a href="ui.html">UI</a></h4>
+  <a href="ui.html">HUD</a>
+  <a href="ui-widgets.html">Widgets</a>
+  <a href="ui-hud-messages.html">HUD messages</a>
+  <a href="ui-glyphs.html">Button icons</a>
+  <h4><a href="audio.html">Audio</a></h4>
+  <a href="audio.html">Channels and sounds</a>
+  <a href="audio-attenuation.html">Attenuation</a>
+  <a href="audio-music.html">Music</a>
+  <a href="audio-ambience.html">Ambience</a>
+  <h4><a href="maps.html">Maps</a></h4>
+  <a href="maps.html">Game</a>
+  <a href="maps-gym.html">Test gym</a>
+  <h4><a href="checkpoints.html">Checkpoints</a></h4>
+  <a href="checkpoints.html">Checkpoints</a>
+  <a href="checkpoints-stats.html">Editing checkpoint stats</a>
+  <h4><a href="other-killvolume.html">Other</a></h4>
+  <a href="other-killvolume.html">Custom kill volume</a>
+  <a href="other-controls.html">Controls</a>
+  </div>
+</nav>
+<main>
+
+<section id="noise">
+  <h2>Noise and hearing</h2>
+  <p><code>EmitNoise(Range: Float, Tag: Name, Sound: SoundBase)</code> on <code>BP_BaseCombatCharacter</code> reports a noise event that AI hearing picks up within <code>Range</code>, and plays the sound and the ring effect if their slots are filled. <code>UpdateMovementNoise</code> calls it while the character moves on the ground. Jumps and drops make landing noise; vaults and climbs do not.</p>
+  <div class="tw"><table>
+    <tr><th>Source</th><th>Tag</th><th>Heard within</th><th>An unaware enemy</th></tr>
+    <tr><td>Still, walking (up to 250 cm/s), crouched</td><td>—</td><td>Silent</td><td>Nothing</td></tr>
+    <tr><td>Running (up to 550 cm/s)</td><td><code>Footstep</code></td><td class="n">4 m</td><td>Suspicious: turns to the sound, relaxes after about 5 s</td></tr>
+    <tr><td>Sprinting, landing from a jump or drop, starting a slide</td><td><code>LoudStep</code></td><td class="n">8 m, 2 m, 3 m</td><td>Suspicious, then 1.2 s later walks over and looks around</td></tr>
+    <tr><td>Gunshot</td><td><code>Gunshot</code></td><td>The weapon row's <code>NoiseRange</code> (10 m; 4 m suppressed)</td><td>Runs to investigate</td></tr>
+    <tr><td>Thrown distraction</td><td>—</td><td class="n">8 m</td><td>Only the nearest free enemy walks over and looks around (see <a href="stealth-distraction.html">Distraction throw</a>)</td></tr>
+  </table></div>
+  <p>Ranges are the four noise columns in <code>DT_Characters</code>. Timing is in <code>DT_Stealth</code>:</p>
+  <div class="tw"><table>
+    <tr><th><code>DT_Stealth</code> columns</th><th>Type</th><th>Effect</th><th>Default</th></tr>
+    <tr><td><code>FootstepInterval</code></td><td class="ty">Float</td><td>Seconds between the footstep noise events enemies hear while a character moves. The audible step is timed by the animation, not by this.</td><td class="n">0.4</td></tr>
+    <tr><td><code>NoiseSuspiciousTime</code></td><td class="ty">Float</td><td>How long a heard step keeps an enemy suspicious</td><td class="n">3 s</td></tr>
+    <tr><td><code>NoiseInvestigateDelay</code></td><td class="ty">Float</td><td>Pause between hearing a loud step and walking over</td><td class="n">1.2 s</td></tr>
+    <tr><td><code>LookAroundPoints</code>, <code>LookAroundTime</code></td><td class="ty">Integer, Float</td><td>Directions checked at the spot, seconds on each</td><td class="n">3, 1.5 s</td></tr>
+    <tr><td><code>InvestigateMaxTime</code></td><td class="ty">Float</td><td>Gives up an investigation after this long, for example when the spot cannot be reached</td><td class="n">20 s</td></tr>
+  </table></div>
+  <p><code>BP_BaseEnemyController</code> passes the noise's tag to the brain's <code>OnPerception</code>. <code>Footstep</code> and <code>LoudStep</code> go to <code>HearQuietNoise</code>; any other tag is treated as urgent (<code>IsNoiseUrgent</code>).</p>
+  <h3>Functions to call</h3>
+  <div class="tw"><table>
+    <tr><th>Function</th><th>On</th><th>What it does</th></tr>
+    <tr><td><code>EmitNoise(Range: Float, Tag: Name, Sound: SoundBase)</code></td><td><code>BP_BaseCombatCharacter</code></td><td>Makes a noise at the character that enemies within <code>Range</code> cm hear, and plays <code>Sound</code> if one is given</td></tr>
+    <tr><td><code>HearQuietNoise(Loc: Vector, CanInvestigate: Boolean)</code></td><td><code>AC_EnemyBrain</code></td><td>Makes one enemy react as to a footstep at <code>Loc</code>; with <code>CanInvestigate</code> on, as to a loud step</td></tr>
+    <tr><td><code>HearCallOut(Loc: Vector)</code></td><td><code>AC_EnemyBrain</code></td><td>Makes one enemy run to <code>Loc</code> and investigate</td></tr>
+    <tr><td><code>ReportDistraction(Loc: Vector, Range: Float, Source: Actor)</code></td><td><code>BP_SquadDirector</code></td><td>Draws the nearest free enemy within <code>Range</code> to <code>Loc</code> at a walk</td></tr>
+  </table></div>
+  <h3>Add a new kind of noise</h3>
+  <ol class="steps">
+    <li>Pick the reaction. The noise tag decides what enemies do:
+      <ul>
+        <li><code>Footstep</code>: they become suspicious.</li>
+        <li><code>LoudStep</code>: they walk over.</li>
+        <li>Any other tag: they run to investigate.</li>
+      </ul></li>
+    <li>From a character, call <code>EmitNoise(Range: Float, Tag: Name, Sound: SoundBase)</code> with the range in cm.</li>
+    <li>From an actor that is not a character, call the engine's Report Noise Event with the location, the instigator, a Max Range and the tag.</li>
+  </ol>
+  <h3 id="slots">Sound and effect slots</h3>
+  <p>Set the asset in the slot in Class Defaults. An empty slot plays nothing.</p>
+  <div class="tw"><table>
+    <tr><th>Slot</th><th>On</th><th>Plays when</th><th>Default</th></tr>
+    <tr><td><code>FootstepSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A foot touches the ground in a walk or run animation. The animations carry a foot-contact marker for each foot; the marker plays this sound in place of the default step sound.</td><td><code>SC_footstep_default</code>; <code>SC_npc_footstep_default</code> on <code>BP_BaseEnemy</code></td></tr>
+    <tr><td><code>LandingSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A landing noise is emitted</td><td><code>SC_melee_land_light</code></td></tr>
+    <tr><td><code>SlideSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A slide starts</td><td><code>SC_bodymoves_slide_start</code></td></tr>
+    <tr><td><code>HolsterSound</code>, <code>DrawSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The weapon is put away, or drawn</td><td><code>SC_bodymoves_holster_weapon</code>, <code>SC_weapon_equip</code></td></tr>
+    <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td><td>empty</td></tr>
+    <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
+    <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
+    <tr><td><code>TakedownAnim</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AS_StealthKillBackChokeKiller_01</code></td></tr>
+    <tr><td><code>TakedownVictimAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down</td><td><code>AS_StealthKillBackChokeVictim_01</code></td></tr>
+    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down, on its body; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackChoke</code></td></tr>
+    <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
+    <tr><td><code>ThrowAnim</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AS_GrenadeThrowRHandFull</code></td></tr>
+    <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
+    <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
+    <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
+  </table></div>
+  <p><code>TakedownAnim</code>, <code>TakedownVictimAnim</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code>, the cover pose animations, <code>MuzzleFX</code>, <code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code> and <code>ImpactSound</code> are soft references: the asset is loaded the first time it plays.</p>
+  <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>Audio/SFX</code> and particle effects in <code>Art/VFX/Particles</code>.</p>
+
+  <h3 id="kit-anims">Converting animations</h3>
+  <p>Every character animates on <code>SK_UEFN_Mannequin</code>. Animations made for another skeleton are converted with a retargeter and saved in <code>Art/Animations/Kit</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Source</th><th>Source folder</th><th>Convert with</th><th>Example</th></tr>
+    <tr><td>Third Person Kit (UE5 mannequin)</td><td><code>ThirdParty/ThirdPersonKit</code></td><td><code>RTG_Kit_to_UEFN</code></td><td>Weapon, cover, takedown, throw, hit and death animations</td></tr>
+    <tr><td>Mixamo</td><td><code>ThirdParty/Mixamo</code></td><td><code>RTG_Mixamo_to_UEFN</code> (rig <code>IK_Mixamo</code>)</td><td><code>AS_Smoking</code></td></tr>
+  </table></div>
+  <p>To convert a kit animation:</p>
+  <ol class="steps">
+    <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdParty/ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
+    <li>Right-click it, choose <b>Retarget Animations</b>, pick <code>RTG_Kit_to_UEFN</code> and export to <code>Art/Animations/Kit</code>.</li>
+    <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
+  </ol>
+  <p>To bring in a Mixamo animation:</p>
+  <ol class="steps">
+    <li>Import the FBX, downloaded with skin, into <code>ThirdParty/Mixamo</code>.</li>
+    <li>Right-click the imported animation and choose <b>Retarget Animations</b>. Pick <code>RTG_Mixamo_to_UEFN</code> with <code>SKM_UEFN_Mannequin</code> as the target.</li>
+    <li>Save the result into <code>Art/Animations/Kit</code>, named <code>AS_&lt;Name&gt;</code>.</li>
+    <li>Play it, or assign it to an animation setting:
+      <ul>
+        <li>Whole body: <code>PlayFullBodyAnim(Anim: AnimSequenceBase, PlayRate: Float)</code></li>
+        <li>Upper body only: <code>PlayUpperBodyAnim(Anim: AnimSequenceBase, PlayRate: Float)</code></li>
+      </ul></li>
+  </ol>
+  <ul>
+    <li>A takedown is a pair: the attacker's animation goes in <code>TakedownAnim</code>, the victim's in <code>TakedownVictimAnim</code> and <code>TakedownVictimMontage</code>. Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the animation's length. See <a href="stealth-takedown.html">Takedown</a> for lining the pair up.</li>
+    <li>Animations played in the <code>FullBody</code> and <code>CoverBody</code> slots ignore root bone movement. Any travel has to be on the pelvis, or be done by moving the character.</li>
+  </ul>
+  <h3>Animation layers</h3>
+  <p><code>ABP_LookUpperBody</code> (<code>Art/Animations</code>) runs on the character's mesh after the movement animation and adds layers on top. An animation in a layer moves that layer's bones while the rest keeps following movement.</p>
+  <div class="tw"><table>
+    <tr><th>Slot</th><th>Moves</th><th>Used for</th><th>Animation Blueprint</th></tr>
+    <tr><td><code>FullBody</code></td><td>Whole body, over every other layer</td><td><code>TakedownAnim</code>, <code>TakedownVictimAnim</code></td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>UpperBody</code></td><td>Both arms</td><td><code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of the player and of enemies with <code>IsAnimOnVisualMesh</code> on (the gun enemies)</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>CoverArms</code></td><td>Both arms, over <code>CoverBody</code></td><td><code>CoverArmsAnim</code>; <code>ReloadAnim</code> while in the cover pose</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>CoverBody</code></td><td>Whole body, under the upper-body layer</td><td>Cover pose and peek animations</td><td><code>ABP_LookUpperBody</code></td></tr>
+    <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td><code>TakedownVictimMontage</code>, call-out, enemy fire and aim</td><td><code>SandboxCharacter_CMC_ABP</code></td></tr>
+  </table></div>
+  <ul>
+    <li><b>Play an upper-body animation.</b> Call <code>PlayUpperBodyAnim(Anim: AnimSequenceBase, PlayRate: Float)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>UpperBodySlot</code>.</li>
+    <li><b>Play a whole-body animation.</b> Call <code>PlayFullBodyAnim(Anim: AnimSequenceBase, PlayRate: Float)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>FullBodySlot</code>.</li>
+    <li><b>Full upper-body attack.</b> Tick <code>IsFireAnimFullUpperBody</code> on a weapon class to play its <code>FireAnim</code> through <code>PlayUpperBodyAnim</code>. It is on for <code>BP_BaseMeleeWeapon</code>.</li>
+    <li><b>Change the player's look.</b> On <code>BP_Player</code>, set the Skeletal Mesh Asset of the <code>Mesh</code> component to a mesh on the <code>SK_UEFN_Mannequin</code> skeleton, or change its materials.</li>
+    <li><b>Change what a layer moves.</b> Open the animation Blueprint and change the bone on the Layered Blend Per Bone node: the layer moves that bone and everything below it.</li>
+  </ul>
+  <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on to play them in the layers of <code>ABP_LookUpperBody</code> (<code>BP_Player</code> and the gun enemies), off to play them full-body in <code>DefaultSlot</code> (the melee enemies).</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>

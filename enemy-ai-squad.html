@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover shooter tech guide: Enemy AI: Squad director and call-outs</title>
+<meta name="claude:search" content="Technical guide to a Blueprint cover shooter built in Unreal Engine 5.9. It explains where the tuning numbers live in data tables, how the weapon, character, health, cover and enemy AI systems connect, and gives step-by-step recipes for adding a weapon, a unit, a patrol path and a traversal link. A long reference document with a section menu, tables and a class diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed section menu on the left, one reading column on the right; asset names always in mono so they can be searched in the Content Browser. */
+:root {
+  --bg: #f3f4f1;
+  --panel: #ffffff;
+  --ink: #1c2422;
+  --muted: #5b6763;
+  --line: #d5dad6;
+  --accent: #0d6b5f;
+  --accent-soft: #dcefe9;
+  --warn: #9a5a00;
+  --warn-soft: #fbefd6;
+  --code-bg: #e9ece8;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+    --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+  --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 16px 28px 24px; border-right: 1px solid var(--line); }
+nav .brand { font-family: var(--f-display); font-size: 26px; font-weight: 700; line-height: 1.05; margin-bottom: 4px; }
+nav .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+nav h4 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+nav a { display: block; padding: 4px 8px; margin-left: -8px; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+nav a:hover { background: var(--accent-soft); }
+nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding: 36px 40px 80px; min-width: 0; }
+section { max-width: 820px; margin-bottom: 56px; }
+h1 { font-family: var(--f-display); font-size: 46px; line-height: 1.02; margin: 0 0 10px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 31px; line-height: 1.1; margin: 0 0 12px; padding-top: 14px; border-top: 3px solid var(--ink); text-wrap: balance; }
+h3 { font-size: 17px; margin: 26px 0 8px; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+code, .a { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
+li { margin-bottom: 5px; }
+ol.steps { list-style: none; padding: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 10px 0 10px 46px; border-bottom: 1px solid var(--line); margin: 0; }
+ol.steps li ul, ol li ul { margin: 6px 0 2px; padding-left: 22px; }
+ol.steps li ul li, ol li ul li { margin-bottom: 2px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--panel); font-family: var(--f-display); font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+.tw { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code, th code { white-space: nowrap; overflow-wrap: normal; }
+th { white-space: nowrap; }
+td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.note b { color: var(--warn); }
+.ty { color: var(--muted, inherit); font-size: 13px; white-space: nowrap; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 0; }
+.quick a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; text-decoration: none; color: var(--ink); }
+.quick a:hover { border-color: var(--accent); }
+.quick b { display: block; font-size: 15px; }
+.quick span { color: var(--muted); font-size: 13.5px; }
+/* class tree */
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin: 0 0 14px; overflow-x: auto; }
+.tree .row { display: flex; gap: 14px; justify-content: center; min-width: 560px; }
+.tree .col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 8px 12px; background: var(--bg); text-align: center; min-width: 200px; }
+.box .nm { font-family: var(--f-mono); font-size: 13.5px; font-weight: 500; }
+.box .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.box .comp { margin-top: 6px; font-family: var(--f-mono); font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 2px 6px; display: inline-block; }
+.box.leaf { border-style: dashed; border-color: var(--muted); }
+.t3 { min-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.g3 .col { padding: 0 7px; }
+.g3 .s2 { grid-column: span 2; }
+.g3 .s3 { grid-column: span 3; }
+.t3 .bar { min-width: 0; margin-right: 0; }
+.stem { width: 1.5px; height: 18px; background: var(--ink); }
+.bar { height: 1.5px; background: var(--ink); width: 50%; min-width: 280px; margin: 0 auto; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+.flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; }
+.flow i { color: var(--muted); font-style: normal; }
+.st { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 9px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.st.w { background: var(--warn-soft); color: var(--warn); }
+.meter { display: flex; height: 30px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); margin: 6px 0 4px; font-size: 12.5px; font-weight: 600; max-width: 640px; }
+.meter div { display: grid; place-items: center; color: var(--ink); }
+.meter .m1 { width: 25%; background: var(--code-bg); }
+.meter .m2 { width: 35%; background: var(--warn-soft); }
+.meter .m3 { width: 40%; background: var(--warn); color: var(--panel); }
+.ticks { display: flex; max-width: 640px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 200px minmax(0, 1fr); }
+  nav { padding: 20px 10px 20px 14px; }
+  nav a { font-size: 13.5px; }
+  main { padding: 24px 18px 60px; }
+  h1 { font-size: 36px; }
+}
+@media (max-width: 520px) {
+  .shell { grid-template-columns: 1fr; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 16px; }
+  nav .links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  nav h4 { width: 100%; margin: 10px 0 2px; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 36px; }
+}
+nav h4 a { all: unset; cursor: pointer; }
+nav h4 a:hover { text-decoration: underline; }
+nav h4 a[aria-current] { color: var(--accent); }
+nav .links > a[aria-current] { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Sections">
+  <div class="links">
+  <h4><a href="project-setup.html">Start</a></h4>
+  <a href="project-setup.html">Project setup</a>
+  <a href="index.html#map">Where things live</a>
+  <h4><a href="weapons.html">Weapons</a></h4>
+  <a href="weapons.html">How weapons work</a>
+  <a href="weapons-stats.html">Editing weapon stats</a>
+  <a href="weapons-new-weapon.html">Creating a weapon</a>
+  <a href="weapons-starting-weapons.html">Set starting weapons</a>
+  <h4><a href="grenades.html">Grenades</a></h4>
+  <a href="grenades.html">Grenades</a>
+  <a href="grenades-stats.html">Editing grenade stats</a>
+  <h4><a href="characters.html">Characters</a></h4>
+  <a href="characters.html">Base character and health</a>
+  <a href="characters-stats.html">Editing unit stats</a>
+  <a href="characters-new-unit.html">Add a unit</a>
+  <a href="characters-faces.html">Faces</a>
+  <h4><a href="enemy-ai.html" aria-current="page">Enemy AI</a></h4>
+  <a href="enemy-ai.html">Brain and state tree</a>
+  <a href="enemy-ai-states.html">States</a>
+  <a href="enemy-ai-squad.html" aria-current="page">Squad director and call-outs</a>
+  <a href="enemy-ai-patrol.html">Patrol paths</a>
+  <a href="enemy-ai-spawners.html">Enemy spawners</a>
+  <a href="enemy-ai-links.html">Vault and climb links</a>
+  <a href="enemy-ai-avoidance.html">Avoidance</a>
+  <a href="enemy-ai-stats.html">Editing enemy AI stats</a>
+  <h4><a href="cover.html">Cover</a></h4>
+  <a href="cover.html">Cover pieces and slots</a>
+  <a href="cover-poses.html">Cover poses</a>
+  <a href="cover-dash.html">Dashing between covers</a>
+  <a href="cover-destructible.html">Destructible cover</a>
+  <a href="cover-blind-fire.html">Blind fire</a>
+  <a href="cover-peek.html">Peeking</a>
+  <a href="cover-eqs.html">Environment queries</a>
+  <a href="cover-stats.html">Editing cover stats</a>
+  <h4><a href="stealth.html">Stealth</a></h4>
+  <a href="stealth.html">Overview</a>
+  <a href="stealth-awareness.html">Awareness and alert levels</a>
+  <a href="stealth-shadow.html">Shadow volumes</a>
+  <a href="stealth-noise.html">Noise and hearing</a>
+  <a href="stealth-takedown.html">Takedown</a>
+  <a href="stealth-distraction.html">Distraction throw</a>
+  <a href="stealth-bodies.html">Dead bodies</a>
+  <a href="stealth-drag.html">Dragging</a>
+  <a href="stealth-feedback.html">HUD feedback</a>
+  <a href="stealth-stats.html">Editing stealth stats</a>
+  <h4><a href="ui.html">UI</a></h4>
+  <a href="ui.html">HUD</a>
+  <a href="ui-widgets.html">Widgets</a>
+  <a href="ui-hud-messages.html">HUD messages</a>
+  <a href="ui-glyphs.html">Button icons</a>
+  <h4><a href="audio.html">Audio</a></h4>
+  <a href="audio.html">Channels and sounds</a>
+  <a href="audio-attenuation.html">Attenuation</a>
+  <a href="audio-music.html">Music</a>
+  <a href="audio-ambience.html">Ambience</a>
+  <h4><a href="maps.html">Maps</a></h4>
+  <a href="maps.html">Game</a>
+  <a href="maps-gym.html">Test gym</a>
+  <h4><a href="checkpoints.html">Checkpoints</a></h4>
+  <a href="checkpoints.html">Checkpoints</a>
+  <a href="checkpoints-stats.html">Editing checkpoint stats</a>
+  <h4><a href="other-killvolume.html">Other</a></h4>
+  <a href="other-killvolume.html">Custom kill volume</a>
+  <a href="other-controls.html">Controls</a>
+  </div>
+</nav>
+<main>
+
+<section id="squad">
+  <h2>Squad director, tokens and call-outs</h2>
+  <p><code>BP_SquadDirector</code> coordinates one squad of enemies. Tokens, flanking, call-outs, caution, alarms and bodies stay inside one squad. A director owns the spawners in its <code>Spawners</code> list: it decides when they start, and every enemy they create joins it. An enemy from a spawner that is in no list joins the default director: the one whose <code>Spawners</code> list is empty.</p>
+  <h3>Set up squads</h3>
+  <ol class="steps">
+    <li><b>A squad per fight.</b> Place a director for each fight and add that fight's <code>BP_EnemySpawner</code> actors to its <code>Spawners</code> list. Put each spawner in one list only. Keep one director with an empty list for everyone else.</li>
+    <li><b>Choose when it appears.</b> Set the director's <code>SpawnCondition</code> (see <a href="#spawn-conditions">Spawn conditions</a>).</li>
+    <li><b>Set the difficulty.</b> <code>MaxTokens</code> (2) is how many enemies may peek and shoot at once; the rest hunker. Raise it for a harder fight.</li>
+  </ol>
+  <h3 id="spawn-conditions">Spawn conditions</h3>
+  <p>A director starts every spawner in its <code>Spawners</code> list together when its <code>SpawnCondition</code> is met. One director has one condition; a fight that needs two conditions uses two directors. The director checks its condition when something happens (a trigger overlap, an alarm, an alert change, a death, a spawner clearing) and sets a single timer for timed conditions.</p>
+  <div class="tw"><table>
+    <tr><th><code>SpawnCondition</code></th><th>Starts when</th><th>Its settings</th></tr>
+    <tr><td><code>LevelStart</code></td><td>The level begins</td><td><code>StartDelay</code> (seconds)</td></tr>
+    <tr><td><code>TriggerVolume</code></td><td>A character of <code>TriggerTeam</code> walks into the director's box</td><td><code>TriggerExtent</code> (half size of the box, 300 x 300 x 150), <code>TriggerTeam</code> (<code>Player</code>)</td></tr>
+    <tr><td><code>AlertLevel</code></td><td>Any enemy in the watched squad reaches <code>RequiredAlert</code></td><td><code>RequiredAlert</code> (<code>Combat</code>), <code>SourceDirector</code></td></tr>
+    <tr><td><code>SpawnerCleared</code></td><td>Every spawner of another director has been cleared</td><td><code>SourceDirector</code></td></tr>
+    <tr><td><code>Timer</code></td><td><code>Interval</code> seconds after the level begins; waves are then <code>Interval</code> apart</td><td><code>Interval</code> (5)</td></tr>
+    <tr><td><code>Alarm</code></td><td>The watched squad's alarm is raised: a call-out completed, a body was reported, or a Blueprint called <code>SoundAlarm</code></td><td><code>SourceDirector</code></td></tr>
+    <tr><td><code>Manual</code></td><td>A Blueprint calls <code>StartSpawning</code> on the director</td><td>none</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th>Setting</th><th>Type</th><th>Effect</th></tr>
+    <tr><td><code>SourceDirector</code></td><td class="ty"><code>BP_SquadDirector</code></td><td>The squad watched by <code>AlertLevel</code>, <code>Alarm</code> and <code>SpawnerCleared</code>. Empty watches this squad.</td></tr>
+    <tr><td><code>IsRepeating</code></td><td class="ty">Boolean</td><td>When every spawner has been cleared the director resets them and waits for its condition again</td></tr>
+    <tr><td><code>DisableAtCheckpoints</code></td><td class="ty"><code>BP_Checkpoint</code> array</td><td>Once the player has reached any one of these checkpoints the director starts nothing more, and spawners already running spawn no more enemies. Enemies already spawned stay. Empty means never disabled. On a linear level, add every checkpoint after the fight.</td></tr>
+  </table></div>
+  <h3 id="reinforcements">Reinforcements</h3>
+  <p><code>Reinforcements</code> is an array of <code>S_Reinforcement</code> on the director. Each entry sends one spawner's enemies when its condition is met. They join this squad, so they share its attack tokens and call-outs. Reinforcements are only checked after the director's own spawners have started.</p>
+  <div class="tw"><table>
+    <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+    <tr><td><code>Condition</code></td><td class="ty"><code>EN_ReinforceCondition</code></td><td>What sends this reinforcement (see the next table)</td></tr>
+    <tr><td><code>ConditionValue</code></td><td class="ty">Float</td><td>The number the condition compares against</td></tr>
+    <tr><td><code>Spawner</code></td><td class="ty"><code>BP_EnemySpawner</code></td><td>Where the reinforcements come from. Its <code>SpawnCount</code>, <code>WaveSize</code> and <code>SpawnPoints</code> set the size of the wave and where it arrives.</td></tr>
+    <tr><td><code>IsAlertedOnSpawn</code></td><td class="ty">Boolean</td><td>The reinforcements run straight at the squad's target (on)</td></tr>
+    <tr><td><code>MaxTimes</code></td><td class="ty">Integer</td><td>How many times this entry can be sent (1). After each send the condition must stop being true before it can send again.</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <tr><th><code>Condition</code></th><th>Sends when</th><th><code>ConditionValue</code></th></tr>
+    <tr><td><code>UnitsLeft</code></td><td>The director's spawners have all finished spawning and this many living members, or fewer, are left</td><td>Number of units</td></tr>
+    <tr><td><code>TimeElapsedFromAlerted</code></td><td>The squad has been in combat or searching for this long</td><td>Seconds</td></tr>
+    <tr><td><code>AlarmRaised</code></td><td>The squad's alarm goes up. On a director whose <code>SpawnCondition</code> is <code>Alarm</code>, the alarm that started the squad does not count; the next one does.</td><td>Not used</td></tr>
+  </table></div>
+  <ol class="steps">
+    <li>Place a <code>BP_EnemySpawner</code> where the wave should arrive, such as behind a door, and set its <code>SpawnCount</code> and <code>WaveSize</code>.</li>
+    <li>On the squad's <code>BP_SquadDirector</code>, add an entry to <code>Reinforcements</code> and set <code>Spawner</code> to it. Do not also put it in <code>Spawners</code>.</li>
+    <li>Pick the <code>Condition</code> and set <code>ConditionValue</code>.</li>
+    <li>Add more entries for more waves. Each entry needs its own spawner.</li>
+  </ol>
+  <h3 id="retreat">Retreat</h3>
+  <p>With <code>IsRetreatEnabled</code> on, the squad's last members break off and sprint to <code>RetreatPoint</code>. It happens once, when all of these are true:</p>
+  <ul>
+    <li>The squad is fighting or searching.</li>
+    <li>Every spawner in <code>Spawners</code> has finished spawning.</li>
+    <li>Every <code>Reinforcements</code> entry has been sent its <code>MaxTimes</code> and has finished spawning.</li>
+    <li><code>RetreatUnitsLeft</code> living members, or fewer, are left.</li>
+  </ul>
+  <ol class="steps">
+    <li>Place a Target Point where the squad should fall back to and set it as <code>RetreatPoint</code>.</li>
+    <li>Turn on <code>IsRetreatEnabled</code> and set <code>RetreatUnitsLeft</code>.</li>
+    <li>To hand the survivors to another squad, set <code>RetreatDirector</code> to that squad's <code>BP_SquadDirector</code> and put <code>RetreatPoint</code> in its area.</li>
+  </ol>
+  <p>A member that arrives drops its target and waits in cover (see below). With <code>RetreatDirector</code> set it also joins that squad, and every member of that squad that is not fighting or searching goes into cover to wait too. A member that cannot reach the point within 60 seconds does the same from where it is.</p>
+  <h3 id="ambush">Waiting in cover</h3>
+  <p>With <code>IsAmbush</code> on, every member of the squad walks to the nearest free cover slot within 15 m that hides it from the director's location, takes the cover pose and faces that location. The squad holds there until one of these happens:</p>
+  <ul>
+    <li>A member spots a hostile. The whole squad is released and given the target.</li>
+    <li>A character of <code>TriggerTeam</code> walks into the director's box (<code>TriggerExtent</code>). The whole squad attacks that character.</li>
+    <li>A Blueprint calls <code>SpringAmbush</code> on the director.</li>
+  </ul>
+  <p>Place the director where the squad should expect the hostile to come from, with its box covering the spot that should set them off.</p>
+  <h3>What the director does</h3>
+  <ul>
+    <li><b>Attack tokens.</b> Only <code>MaxTokens</code> enemies may peek and shoot at once.</li>
+    <li><b>Flanking.</b> Up to <code>MaxFlankers</code> enemies may flank at once.</li>
+    <li><b>Call-out.</b> An enemy that spots a hostile calls out for <code>CallOutTime</code> (1.5 s). Squad mates within <code>CallOutCombatRange</code> join the fight; those within <code>CallOutHearRange</code> run over to investigate. Killing the caller first cancels it.</li>
+    <li><b>Suspicion.</b> A suspicious enemy makes its nearest unaware squad mate within <code>ShareSuspicionRange</code> turn and watch.</li>
+    <li><b>Alarm.</b> Raised when a call-out completes or a body is reported. It lasts <code>AlarmDuration</code> after the squad stops fighting, sets <code>IsAlarmRaised</code> and <code>AlarmLocation</code>, and fires <code>OnAlarmRaised(Location)</code>.</li>
+    <li><b>Deaths.</b> A dead member's token and flank are freed. Its body is listed as unfound when the squad was not fighting (see <a href="stealth-bodies.html">Dead bodies</a>).</li>
+  </ul>
+  <h3 id="squad-functions">Functions to call</h3>
+  <p>Reference the placed director directly, or get one with Get Actor Of Class (<code>BP_SquadDirector</code>) and call <code>GetDirectors()</code> for all of them.</p>
+  <div class="tw"><table>
+    <tr><th>Function</th><th>On</th><th>What it does</th></tr>
+    <tr><td><code>GetDefaultDirector()</code></td><td><code>BP_SquadDirector</code></td><td>Returns the <code>Director</code> whose <code>Spawners</code> list is empty</td></tr>
+    <tr><td><code>GetDirectors()</code></td><td><code>BP_SquadDirector</code></td><td>Returns every director in the level</td></tr>
+    <tr><td><code>GetMembers()</code></td><td><code>BP_SquadDirector</code></td><td>Returns the brains in this squad</td></tr>
+    <tr><td><code>GetLevelMembers()</code></td><td><code>BP_SquadDirector</code></td><td>Returns the brains in every squad</td></tr>
+    <tr><td><code>StartSpawning()</code></td><td><code>BP_SquadDirector</code></td><td>Starts every spawner in <code>Spawners</code> now, whatever the condition. Does nothing once started, cleared or disabled by its checkpoint.</td></tr>
+    <tr><td><code>ArmSpawning()</code></td><td><code>BP_SquadDirector</code></td><td>Resets the director's spawners and reinforcements so the condition can start them again</td></tr>
+    <tr><td><code>IsSpawning</code>, <code>IsSpawnCleared</code></td><td><code>BP_SquadDirector</code> variables</td><td>The spawners have been started; every spawner has been cleared</td></tr>
+    <tr><td><code>NotifySquadChanged()</code></td><td><code>BP_SquadDirector</code></td><td>Makes this director, and any director watching it, check their spawn and reinforcement conditions now. Call it after changing something those conditions read.</td></tr>
+    <tr><td><code>StartAmbush(Focus: Vector)</code></td><td><code>BP_SquadDirector</code></td><td>Sends every member that is not fighting or searching into cover, facing <code>Focus</code></td></tr>
+    <tr><td><code>SpringAmbush(Target: Actor)</code></td><td><code>BP_SquadDirector</code></td><td>Releases the waiting squad and gives every member <code>Target</code>. Does nothing the second time.</td></tr>
+    <tr><td><code>StartSquadRetreat(Location: Vector, Radius: Float, NewDirector: BP_SquadDirector)</code></td><td><code>AC_EnemyBrain</code></td><td>Sends one enemy to <code>Location</code>. On arrival it joins <code>NewDirector</code>, when one is given, and waits in cover.</td></tr>
+    <tr><td><code>StartAmbush(Focus: Vector)</code>, <code>StopAmbush()</code></td><td><code>AC_EnemyBrain</code></td><td>Puts one enemy into cover facing <code>Focus</code>, or releases it</td></tr>
+    <tr><td><code>GetSquadUnits()</code></td><td><code>BP_SquadDirector</code></td><td>Returns two arrays for the living members: <code>Characters</code> (Actor) and <code>Controllers</code> (Controller). The same index in both is the same unit.</td></tr>
+    <tr><td><code>KillSquad()</code></td><td><code>BP_SquadDirector</code></td><td>Kills every living member of the squad</td></tr>
+    <tr><td><code>SetDirector(NewDirector: BP_SquadDirector)</code></td><td><code>AC_EnemyBrain</code></td><td>Moves the enemy out of its squad and into <code>NewDirector</code>'s</td></tr>
+    <tr><td><code>SetSquadDirector(NewDirector: BP_SquadDirector)</code></td><td><code>BP_EnemySpawner</code></td><td>Makes every enemy the spawner creates from now on join <code>NewDirector</code></td></tr>
+    <tr><td><code>GetSquadAlertRank()</code></td><td><code>BP_SquadDirector</code></td><td>Returns the highest alert <code>Rank</code> among living members</td></tr>
+    <tr><td><code>IsSquadFighting()</code></td><td><code>BP_SquadDirector</code></td><td>Returns <code>IsFighting</code>: a living member has a target</td></tr>
+    <tr><td><code>SoundAlarm(Location: Vector)</code></td><td><code>BP_SquadDirector</code></td><td>Raises the squad's alarm. Call it from an alarm button or a trigger.</td></tr>
+    <tr><td><code>RaiseCaution()</code></td><td><code>BP_SquadDirector</code></td><td>Makes every member Cautious (see <a href="stealth-awareness.html">Awareness and alert levels</a>)</td></tr>
+    <tr><td><code>ReportDistraction(Loc: Vector, Range: Float, Source: Actor)</code></td><td><code>BP_SquadDirector</code></td><td>Sends the nearest free enemy in any squad within <code>Range</code> of <code>Loc</code> to look around there</td></tr>
+    <tr><td><code>RequestToken(Brain: AC_EnemyBrain)</code>, <code>ReleaseToken(Brain: AC_EnemyBrain)</code></td><td><code>BP_SquadDirector</code></td><td>Ask for an attack token, which sets <code>HasToken</code> on the brain when one is free, or hand it back. Call them from a combat task.</td></tr>
+    <tr><td><code>RequestFlank(Brain: AC_EnemyBrain)</code>, <code>ReleaseFlank(Brain: AC_EnemyBrain)</code></td><td><code>BP_SquadDirector</code></td><td>Ask for one of the squad's <code>MaxFlankers</code> flanking places, which sets <code>IsFlankApproved</code>, or give it up</td></tr>
+    <tr><td><code>RequestGrenade()</code></td><td><code>BP_SquadDirector</code></td><td>Returns <code>IsAllowed</code>. Allows one throw, then refuses everyone for <code>GrenadeSquadCooldown</code> (8 s).</td></tr>
+    <tr><td><code>ClaimSearchPoint(Location: Vector, Spacing: Float)</code></td><td><code>BP_SquadDirector</code></td><td>Returns <code>IsFree</code>. Refuses a point within <code>Spacing</code> of one claimed in the last 30 s.</td></tr>
+    <tr><td><code>OnAlarmRaised(Location)</code></td><td><code>BP_SquadDirector</code> dispatcher</td><td>The alarm went up</td></tr>
+    <tr><td><code>OnEncounterCleared</code></td><td><code>BP_SquadDirector</code> dispatcher</td><td>The last living member of the squad died. <code>BP_PlayerController</code> binds it to show the "AREA CLEAR" end screen; bind it to open a door or end an objective.</td></tr>
+  </table></div>
+  <p>Every setting on the director, with its type and default, is listed under <a href="enemy-ai-stats.html">Editing enemy AI stats</a>.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>

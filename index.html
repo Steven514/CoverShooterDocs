@@ -61,6 +61,8 @@ ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
 li { margin-bottom: 5px; }
 ol.steps { list-style: none; padding: 0; counter-reset: s; }
 ol.steps > li { counter-increment: s; position: relative; padding: 10px 0 10px 46px; border-bottom: 1px solid var(--line); margin: 0; }
+ol.steps li ul, ol li ul { margin: 6px 0 2px; padding-left: 22px; }
+ol.steps li ul li, ol li ul li { margin-bottom: 2px; }
 ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--panel); font-family: var(--f-display); font-weight: 700; font-size: 18px; display: grid; place-items: center; }
 .tw { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
@@ -107,7 +109,14 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
 .meter .m2 { width: 35%; background: var(--warn-soft); }
 .meter .m3 { width: 40%; background: var(--warn); color: var(--panel); }
 .ticks { display: flex; max-width: 640px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 12px; }
-@media (max-width: 860px) {
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 200px minmax(0, 1fr); }
+  nav { padding: 20px 10px 20px 14px; }
+  nav a { font-size: 13.5px; }
+  main { padding: 24px 18px 60px; }
+  h1 { font-size: 36px; }
+}
+@media (max-width: 520px) {
   .shell { grid-template-columns: 1fr; }
   nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 16px; }
   nav .links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
@@ -115,1014 +124,126 @@ td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
   main { padding: 24px 16px 60px; }
   h1 { font-size: 36px; }
 }
+nav h4 a { all: unset; cursor: pointer; }
+nav h4 a:hover { text-decoration: underline; }
+nav h4 a[aria-current] { color: var(--accent); }
+nav .links > a[aria-current] { color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
 <div class="shell">
 <nav aria-label="Sections">
   <div class="links">
-  <h4>Start</h4>
-  <a href="#map">Where things live</a>
-  <a href="#numbers">Changing numbers</a>
-  <h4>Weapons</h4>
-  <a href="#weapons">How weapons work</a>
-  <a href="#new-weapon">Add a weapon</a>
-  <h4>Characters</h4>
-  <a href="#characters">Base character and health</a>
-  <a href="#new-unit">Add a unit</a>
-  <h4>Enemy AI</h4>
-  <a href="#ai">Brain and state tree</a>
-  <a href="#states">States</a>
-  <a href="#squad">Squad director and call-outs</a>
-  <a href="#patrol">Patrol paths</a>
-  <a href="#spawners">Enemy spawners</a>
-  <a href="#links">Vault and climb links</a>
-  <a href="#cover">Cover slots and EQS</a>
-  <h4>Stealth</h4>
-  <a href="#stealth">Overview</a>
-  <a href="#awareness">Awareness and alert levels</a>
-  <a href="#noise">Noise and hearing</a>
-  <a href="#takedown">Takedown</a>
-  <a href="#distraction">Distraction throw</a>
-  <a href="#bodies">Bodies and CheckOnAlly</a>
-  <a href="#feedback">HUD feedback</a>
-  <h4>Other</h4>
-  <a href="#support">Checkpoints, HUD</a>
-  <a href="#controls">Controls</a>
-  <a href="#glyphs">Button icons</a>
-  <a href="#perf">Performance</a>
-  <a href="#gym">Test gym</a>
+  <h4><a href="project-setup.html" aria-current="page">Start</a></h4>
+  <a href="project-setup.html">Project setup</a>
+  <a href="index.html#map">Where things live</a>
+  <h4><a href="weapons.html">Weapons</a></h4>
+  <a href="weapons.html">How weapons work</a>
+  <a href="weapons-stats.html">Editing weapon stats</a>
+  <a href="weapons-new-weapon.html">Creating a weapon</a>
+  <a href="weapons-starting-weapons.html">Set starting weapons</a>
+  <h4><a href="grenades.html">Grenades</a></h4>
+  <a href="grenades.html">Grenades</a>
+  <a href="grenades-stats.html">Editing grenade stats</a>
+  <h4><a href="characters.html">Characters</a></h4>
+  <a href="characters.html">Base character and health</a>
+  <a href="characters-stats.html">Editing unit stats</a>
+  <a href="characters-new-unit.html">Add a unit</a>
+  <a href="characters-faces.html">Faces</a>
+  <h4><a href="enemy-ai.html">Enemy AI</a></h4>
+  <a href="enemy-ai.html">Brain and state tree</a>
+  <a href="enemy-ai-states.html">States</a>
+  <a href="enemy-ai-squad.html">Squad director and call-outs</a>
+  <a href="enemy-ai-patrol.html">Patrol paths</a>
+  <a href="enemy-ai-spawners.html">Enemy spawners</a>
+  <a href="enemy-ai-links.html">Vault and climb links</a>
+  <a href="enemy-ai-avoidance.html">Avoidance</a>
+  <a href="enemy-ai-stats.html">Editing enemy AI stats</a>
+  <h4><a href="cover.html">Cover</a></h4>
+  <a href="cover.html">Cover pieces and slots</a>
+  <a href="cover-poses.html">Cover poses</a>
+  <a href="cover-dash.html">Dashing between covers</a>
+  <a href="cover-destructible.html">Destructible cover</a>
+  <a href="cover-blind-fire.html">Blind fire</a>
+  <a href="cover-peek.html">Peeking</a>
+  <a href="cover-eqs.html">Environment queries</a>
+  <a href="cover-stats.html">Editing cover stats</a>
+  <h4><a href="stealth.html">Stealth</a></h4>
+  <a href="stealth.html">Overview</a>
+  <a href="stealth-awareness.html">Awareness and alert levels</a>
+  <a href="stealth-shadow.html">Shadow volumes</a>
+  <a href="stealth-noise.html">Noise and hearing</a>
+  <a href="stealth-takedown.html">Takedown</a>
+  <a href="stealth-distraction.html">Distraction throw</a>
+  <a href="stealth-bodies.html">Dead bodies</a>
+  <a href="stealth-drag.html">Dragging</a>
+  <a href="stealth-feedback.html">HUD feedback</a>
+  <a href="stealth-stats.html">Editing stealth stats</a>
+  <h4><a href="ui.html">UI</a></h4>
+  <a href="ui.html">HUD</a>
+  <a href="ui-widgets.html">Widgets</a>
+  <a href="ui-hud-messages.html">HUD messages</a>
+  <a href="ui-glyphs.html">Button icons</a>
+  <h4><a href="audio.html">Audio</a></h4>
+  <a href="audio.html">Channels and sounds</a>
+  <a href="audio-attenuation.html">Attenuation</a>
+  <a href="audio-music.html">Music</a>
+  <a href="audio-ambience.html">Ambience</a>
+  <h4><a href="maps.html">Maps</a></h4>
+  <a href="maps.html">Game</a>
+  <a href="maps-gym.html">Test gym</a>
+  <h4><a href="checkpoints.html">Checkpoints</a></h4>
+  <a href="checkpoints.html">Checkpoints</a>
+  <a href="checkpoints-stats.html">Editing checkpoint stats</a>
+  <h4><a href="other-killvolume.html">Other</a></h4>
+  <a href="other-killvolume.html">Custom kill volume</a>
+  <a href="other-controls.html">Controls</a>
   </div>
 </nav>
 <main>
 
 <section id="top">
   <h1>How to change, extend and work with the cover shooter</h1>
-  <p class="lead">Everything gameplay-related sits under <code>CoverShooter</code>. Numbers live in three data tables. Shared behaviour lives on base classes and components. Children and table rows only supply data.</p>
-  <div class="quick">
-    <a href="#numbers"><b>Change a number</b><span>Damage, health, detection speed</span></a>
-    <a href="#new-weapon"><b>Add a weapon</b><span>One table row and one child Blueprint</span></a>
-    <a href="#new-unit"><b>Add a unit</b><span>One table row and one child Blueprint</span></a>
-    <a href="#patrol"><b>Set up a patrol</b><span>Place a path, assign it to an enemy</span></a>
-    <a href="#stealth"><b>Tune stealth</b><span>Detection, noise, takedowns, HUD feedback</span></a>
-  </div>
+  <p class="lead">Gameplay Blueprints are under <code>Blueprints</code>, sounds under <code>Audio</code>, and animations, meshes, materials and effects under <code>Art</code>. Numbers are in data tables. Shared behaviour is on base classes and components; children and table rows supply data. Each system section lists its settings, the functions to call and the steps to use it.</p>
 </section>
 
 <section id="map">
   <h2>Where things live</h2>
   <div class="tw"><table>
     <tr><th>Folder</th><th>Contents</th></tr>
-    <tr><td><code>CoverShooter/Data</code></td><td><code>DT_Weapons</code>, <code>DT_Characters</code>, <code>DT_Stealth</code> and their row structs <code>S_WeaponData</code>, <code>S_CharacterData</code>, <code>S_StealthData</code>; enums <code>EN_Team</code>, <code>EN_AlertLevel</code></td></tr>
-    <tr><td><code>CoverShooter/Weapons</code></td><td>Weapon base classes, the four weapon components, concrete weapons, the projectile, held meshes</td></tr>
-    <tr><td><code>CoverShooter/Characters</code></td><td><code>BP_BaseCombatCharacter</code>, <code>BP_Player</code>, interface <code>BPI_Combatant</code></td></tr>
-    <tr><td><code>CoverShooter/Components</code></td><td><code>AC_Health</code>, <code>AC_Cover</code> (player cover), <code>AC_Stealth</code> (player takedown and distraction throw)</td></tr>
-    <tr><td><code>CoverShooter/AI</code></td><td><code>BP_BaseEnemy</code>, <code>BP_BaseEnemyController</code>, <code>BP_MeleeEnemy</code>, <code>AC_EnemyBrain</code>, <code>ST_Enemy</code>, <code>ST_Combat_Shooter</code>, <code>ST_Combat_Melee</code>, <code>BP_SquadDirector</code>, <code>BP_PatrolPath</code>, <code>BP_TraversalLink</code></td></tr>
-    <tr><td><code>CoverShooter/AI/Tasks</code></td><td>State tree tasks (<code>STT_*</code>) and the condition <code>STC_BrainFlag</code></td></tr>
-    <tr><td><code>CoverShooter/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
-    <tr><td><code>CoverShooter/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
-    <tr><td><code>CoverShooter/Cover</code></td><td><code>BP_Cover</code>, <code>BP_CoverSlot</code></td></tr>
-    <tr><td><code>ThirdPersonKit</code></td><td>Art and audio: weapon meshes (<code>Meshes</code>), sound cues (<code>Audio</code>), particle effects (<code>Particles</code>) and their materials and textures</td></tr>
-    <tr><td><code>CoverShooter/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
-    <tr><td><code>CoverShooter/UI</code>, <code>UI</code></td><td><code>BP_DamageNumber</code>, <code>BP_Bark</code>, <code>HUD_CoverShooter</code>; widgets <code>WBP_Game</code>, <code>WBP_AwarenessMarker</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code></td></tr>
-    <tr><td><code>Blueprints</code></td><td>Epic's sample: <code>BP_PlayerController</code> (the player controller: handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>AC_TraversalLogic</code> (vault and climb)</td></tr>
-    <tr><td><code>Levels</code></td><td><code>L_CoverArena</code> (play space), <code>L_TestGym</code> (one lane per mechanic)</td></tr>
-  </table></div>
-</section>
-
-<section id="numbers">
-  <h2>Changing numbers</h2>
-  <p>Open the table, edit the cell, save. No Blueprint needs recompiling. Values are read when a character or weapon begins play, so restart Play In Editor to see a change.</p>
-
-  <h3><code>DT_Weapons</code>: one row per weapon</h3>
-  <div class="tw"><table>
-    <tr><th>Column</th><th>Type</th><th>Meaning</th><th>Revolver</th><th>Twin pistols</th></tr>
-    <tr><td><code>DisplayName</code></td><td class="ty">String</td><td>Name shown for the weapon</td><td>Revolver</td><td>Twin pistols</td></tr>
-    <tr><td><code>WeaponClass</code></td><td class="ty">Class (Soft Reference)</td><td>Blueprint class spawned for this row</td><td><code>BP_Weapon_Revolver</code></td><td><code>BP_Weapon_TwinPistols</code></td></tr>
-    <tr><td><code>Damage</code></td><td class="ty">Float</td><td>Damage per hit before falloff and weak points</td><td class="n">25</td><td class="n">25</td></tr>
-    <tr><td><code>FireInterval</code></td><td class="ty">Float</td><td>Seconds between shots</td><td class="n">0.45</td><td class="n">0.18</td></tr>
-    <tr><td><code>MagSize</code></td><td class="ty">Integer</td><td>Rounds per magazine</td><td class="n">6</td><td class="n">12</td></tr>
-    <tr><td><code>ReloadTime</code></td><td class="ty">Float</td><td>Seconds to reload</td><td class="n">1.6</td><td class="n">2.2</td></tr>
-    <tr><td><code>HasInfiniteAmmo</code></td><td class="ty">Boolean</td><td>Never consumes rounds</td><td>off</td><td>off</td></tr>
-    <tr><td><code>Range</code></td><td class="ty">Float</td><td>Trace length, projectile travel distance or melee reach, in cm</td><td class="n">20000</td><td class="n">20000</td></tr>
-    <tr><td><code>SpreadDegrees</code></td><td class="ty">Float</td><td>Random cone half-angle</td><td class="n">0.4</td><td class="n">0.4</td></tr>
-    <tr><td><code>FalloffStart</code>, <code>FalloffEnd</code></td><td class="ty">Float</td><td>Full damage up to start; scales down to the minimum at end</td><td class="n">1500 → 4000</td><td class="n">1500 → 4000</td></tr>
-    <tr><td><code>MinDamageScale</code></td><td class="ty">Float</td><td>Damage multiplier at and past <code>FalloffEnd</code></td><td class="n">0.4</td><td class="n">0.4</td></tr>
-    <tr><td><code>HeldMesh</code></td><td class="ty">Static Mesh (Soft Reference)</td><td>Mesh shown in the hand</td><td><code>SM_Revolver</code></td><td><code>SM_Pistol</code></td></tr>
-    <tr><td><code>IsDualWield</code></td><td class="ty">Boolean</td><td>Show the mesh in both hands</td><td>off</td><td>on</td></tr>
-    <tr><td><code>FireAnim</code>, <code>AimAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Fire and aim animations, on the skeleton of the holder's look</td><td><code>AS_RecoilRevolver_01_Manny</code>, <code>AS_PistolGameAimPose_01_Manny</code></td><td><code>A_PistolFire_Additive</code>, <code>A_PistolAim_Additive</code></td></tr>
-    <tr><td><code>ReloadAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Played while reloading, sped up or slowed down to last <code>ReloadTime</code></td><td><code>AS_ReloadRevolver_01_Manny</code></td><td><code>AS_ReloadPistol_02_Twin</code></td></tr>
-    <tr><td><code>ImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played where a shot hits the world</td><td colspan="2"><code>P_hit_concrete_02</code></td></tr>
-    <tr><td><code>CharacterImpactFX</code></td><td class="ty">Particle System (Soft Reference)</td><td>Particle played where a shot hits a character. Empty uses <code>ImpactFX</code>.</td><td colspan="2"><code>P_hit_blood_03</code></td></tr>
-    <tr><td><code>ImpactDecal</code></td><td class="ty">Material (Soft Reference)</td><td>Decal material left where a shot hits the world. Empty leaves no mark. The mark fades after <code>ImpactDecalLifeSpan</code> seconds (20), set on <code>AC_HitScanAttack</code>.</td><td colspan="2"><code>Decals_2x2_Concrate</code></td></tr>
-    <tr><td><code>ImpactDecalSize</code></td><td class="ty">Float</td><td>Half size of the decal in cm</td><td class="n" colspan="2">10</td></tr>
-    <tr><td><code>FireSound</code></td><td class="ty">Sound Base (Soft Reference)</td><td>Sound played at the muzzle on each shot or swing</td><td><code>SC_revolver</code></td><td><code>SC_pistol_shot</code></td></tr>
-    <tr><td><code>HeldMeshOffset</code></td><td class="ty">Transform</td><td>Moves the mesh so its handle is at the mesh origin, barrel along +Y and top along +Z. <code>GripOffsetR/L</code> on the character then places that point in the palm.</td><td>(0, 9, 6.5)</td><td>none</td></tr>
-    <tr><td><code>ProjectileClass</code></td><td class="ty">Class (Soft Reference)</td><td>Projectile weapons only: what to spawn</td><td colspan="2">unused</td></tr>
-    <tr><td><code>ProjectileSpeed</code></td><td class="ty">Float</td><td>Projectile weapons only: speed in cm/s</td><td colspan="2">unused</td></tr>
-    <tr><td><code>ReadyAnim</code></td><td class="ty">Animation (Soft Reference)</td><td>Half-raised pose shown while suspicious. Optional.</td><td>none</td><td>set</td></tr>
-    <tr><td><code>NoiseRange</code></td><td class="ty">Float</td><td>How far a shot is heard, in cm. Lower it for a suppressed weapon.</td><td class="n">1000</td><td class="n">1000</td></tr>
-  </table></div>
-
-  <h3><code>DT_Characters</code>: one row per kind of unit</h3>
-  <div class="tw"><table>
-    <tr><th>Column</th><th>Type</th><th>Meaning</th><th>Player</th><th>Enemy</th></tr>
-    <tr><td><code>DisplayName</code></td><td class="ty">String</td><td>Name of the unit</td><td>Player</td><td>Enemy</td></tr>
-    <tr><td><code>Team</code></td><td class="ty">EN_Team</td><td>Team the character fights for. Different teams are hostile to each other.</td><td>Player</td><td>Enemy</td></tr>
-    <tr><td><code>MaxHealth</code></td><td class="ty">Float</td><td>Starting and maximum health</td><td class="n">100</td><td class="n">100</td></tr>
-    <tr><td><code>CanRegenerate</code></td><td class="ty">Boolean</td><td>Health regenerates</td><td>on</td><td>off</td></tr>
-    <tr><td><code>RegenDelay</code>, <code>RegenRate</code></td><td class="ty">Float</td><td>Seconds without damage before regeneration starts; points per second</td><td class="n">4, 25</td><td class="n">4, 25</td></tr>
-    <tr><td><code>WeaponRow</code></td><td class="ty">Name</td><td>Row name in <code>DT_Weapons</code></td><td>Revolver</td><td>TwinPistols</td></tr>
-    <tr><td><code>SpareWeaponRows</code></td><td class="ty">Name array</td><td>Other <code>DT_Weapons</code> rows the unit carries. Switching goes through <code>WeaponRow</code>, then these in order.</td><td>SuppressedPistol, Baton</td><td>none</td></tr>
-    <tr><td><code>AimHoldAfterFire</code></td><td class="ty">Float</td><td>Seconds the aim pose is held after a shot</td><td class="n">1.5</td><td class="n">0</td></tr>
-    <tr><td><code>HasDamageNumbers</code></td><td class="ty">Boolean</td><td>Floating numbers for damage this unit deals</td><td>on</td><td>off</td></tr>
-    <tr><td><code>WeakPointBones</code></td><td class="ty">Name array</td><td>Bone at the centre of each hit zone. The four weak point arrays have the same length; entry N of each describes one zone. A bone the look does not have is skipped.</td><td colspan="2">see the table below</td></tr>
-    <tr><td><code>WeakPointRadii</code></td><td class="ty">Float array</td><td>Sphere radius in cm</td><td colspan="2">see the table below</td></tr>
-    <tr><td><code>WeakPointMultipliers</code></td><td class="ty">Float array</td><td>Damage multiplier for a hit in that zone</td><td colspan="2">see the table below</td></tr>
-    <tr><td><code>WeakPointOffsets</code></td><td class="ty">Vector array</td><td>Offset from the bone</td><td colspan="2">(0, 0, 9) on the head, none on the rest</td></tr>
-    <tr><td><code>SlideMinEntrySpeed</code>, <code>SlideBoostSpeed</code>, <code>SlideEndSpeed</code></td><td class="ty">Float</td><td>Speed needed to start a slide, speed at its start, speed at which it ends (cm/s)</td><td colspan="2">520, 850, 260</td></tr>
-    <tr><td><code>SlideMaxTime</code>, <code>SlideFriction</code>, <code>SlideBraking</code></td><td class="ty">Float</td><td>Longest slide in seconds, ground friction and braking while sliding</td><td colspan="2">1.6, 0.35, 380</td></tr>
-    <tr><td><code>RunNoiseRange</code></td><td class="ty">Float</td><td>How far a running footstep is heard, in cm</td><td class="n">400</td><td class="n">400</td></tr>
-    <tr><td><code>SprintNoiseRange</code></td><td class="ty">Float</td><td>How far a sprint step is heard, in cm</td><td class="n">800</td><td class="n">800</td></tr>
-    <tr><td><code>LandingNoiseRange</code></td><td class="ty">Float</td><td>How far a landing is heard, in cm</td><td class="n">200</td><td class="n">200</td></tr>
-    <tr><td><code>SlideNoiseRange</code></td><td class="ty">Float</td><td>How far a slide is heard, in cm</td><td class="n">300</td><td class="n">300</td></tr>
-  </table></div>
-  <h3>Hit zones</h3>
-  <p>A shot takes the multiplier of the zone whose centre is closest to the shot's path, measured against that zone's radius. A shot that passes through no zone deals x1.</p>
-  <div class="tw"><table>
-    <tr><th>Zone</th><th>Bones</th><th>Radius</th><th>Player</th><th>Enemy</th></tr>
-    <tr><td>Head</td><td><code>head</code></td><td class="n">13</td><td class="n">1</td><td class="n">2</td></tr>
-    <tr><td>Torso</td><td><code>pelvis</code>, <code>spine_01</code>, <code>spine_02</code>, <code>spine_03</code>, <code>spine_05</code></td><td class="n">17</td><td class="n">1</td><td class="n">1</td></tr>
-    <tr><td>Arms</td><td><code>upperarm</code>, <code>upperarm_twist_01</code>, <code>lowerarm</code>, <code>lowerarm_twist_01</code>, left and right</td><td class="n">9</td><td class="n">1</td><td class="n">0.5</td></tr>
-    <tr><td>Legs</td><td><code>thigh</code>, <code>thigh_twist_01</code>, <code>calf</code>, <code>calf_twist_01</code>, left and right</td><td class="n">11</td><td class="n">1</td><td class="n">0.5</td></tr>
-    <tr><td>Hands</td><td><code>hand_l</code>, <code>hand_r</code></td><td class="n">8</td><td class="n">1</td><td class="n">0.2</td></tr>
-    <tr><td>Feet</td><td><code>foot_l</code>, <code>foot_r</code></td><td class="n">10</td><td class="n">1</td><td class="n">0.2</td></tr>
-  </table></div>
-  <p>Shots are traced against the movement capsule and the look's own collision bodies, so a limb outside the capsule can be hit. A limb with no collision body on the look's Physics Asset can only be hit where it overlaps the capsule.</p>
-  <p>To change a zone, edit the entries with that bone in the character's row. To add one, append the same position to all four arrays.</p>
-
-  <h3><code>DT_Stealth</code>: detection tuning</h3>
-  <p>One row, <code>Default</code>. Characters pick a row with <code>StealthRow</code>. The columns are explained under <a href="#awareness">Awareness and alert levels</a>.</p>
-
-  <h3>Values that are not in a table</h3>
-  <div class="tw"><table>
-    <tr><th>Where</th><th>What</th></tr>
-    <tr><td><code>BP_SquadDirector</code> defaults</td><td><code>MaxTokens</code> (2): how many enemies may shoot at once. <code>SquadRadius</code>, <code>CallOutCombatRange</code>, <code>CallOutHearRange</code>, <code>ShareSuspicionRange</code>: the squad ranges, listed under <a href="#squad">Squad director</a>. <code>IsAwarenessDebugShown</code>: draws each enemy's awareness. <code>StealthRow</code>: which <code>DT_Stealth</code> row supplies <code>RadioCheckInterval</code>. <code>IsCheckOnAllyEnabled</code> (off): radio checks for missing squad mates.</td></tr>
-    <tr><td><code>BP_BaseCombatCharacter</code> defaults</td><td>Rig setup per child: <code>LookClass</code>, <code>HandSocketR/L</code>, <code>GripOffsetR/L</code>, <code>HideVisualBone</code>. Empty sound and effect slots (see <a href="#noise">Noise</a>). Animation budget: <code>AnimFarDistance</code>, <code>AnimFarInterval</code>, <code>AnimOffscreenInterval</code>.</td></tr>
-    <tr><td><code>BP_PatrolPath</code> instance</td><td><code>WaitTime</code> (1.5 s) at each point</td></tr>
-    <tr><td><code>BP_CoverSlot</code> instance</td><td><code>IsLow</code>, <code>CanPeekLeft</code>, <code>CanPeekRight</code></td></tr>
-    <tr><td><code>BP_Checkpoint</code> instance</td><td><code>Order</code></td></tr>
-  </table></div>
-
-  <h3>Adding a new tunable</h3>
-  <ol>
-    <li>Add a field to the row struct (<code>S_WeaponData</code>, <code>S_CharacterData</code> or <code>S_StealthData</code>).</li>
-    <li>Read it where the row is applied: <code>ApplyWeaponData</code> on <code>BP_BaseWeapon</code> (or the override on a sub-base for type-specific fields), <code>ApplyCharacterData</code> on <code>BP_BaseCombatCharacter</code>, <code>LoadStealth</code> for stealth.</li>
-    <li>If the field points at an asset or a class, make it a <b>Soft Object Reference</b> or <b>Soft Class Reference</b>. Hard references make the table load every asset it mentions.</li>
-  </ol>
-  <div class="note"><b>After changing a field's type</b> on a struct, every Break node for that struct keeps a stale pin. Delete the Break node and add it again, then recompile.</div>
-</section>
-
-<section id="weapons">
-  <h2>How weapons work</h2>
-  <p>A weapon is an actor that a character holds in its <code>WeaponSlot</code> child-actor component. Shared behaviour is on the base; each base owns only the components its kind needs.</p>
-  <div class="tree"><div class="t3">
-    <div class="g3"><div class="col s3"><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseWeapon</div></div><div class="stem"></div></div></div>
-    <div class="bar" style="width:50%;margin-left:33.33%"></div>
-    <div class="g3">
-      <div class="col s2"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseRangeWeapon</div><div class="comp">AmmoComp : AC_WeaponAmmo</div></div><div class="stem"></div></div>
-      <div class="col"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseMeleeWeapon</div><div class="comp">MeleeAttack : AC_MeleeAttack</div></div><div class="stem"></div><div class="box leaf"><div class="nm">BP_Weapon_Baton</div></div></div>
-    </div>
-    <div class="bar" style="width:33.33%;margin-left:16.67%"></div>
-    <div class="g3">
-      <div class="col"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseHitScanWeapon</div><div class="comp">HitScanAttack : AC_HitScanAttack</div></div><div class="stem"></div><div class="box leaf"><div class="nm">BP_Weapon_Revolver</div><div class="nm">BP_Weapon_TwinPistols</div><div class="nm">BP_Weapon_SuppressedPistol</div></div></div>
-      <div class="col"><div class="stem"></div><div class="box"><div class="tag">abstract</div><div class="nm">BP_BaseProjectileWeapon</div><div class="comp">ProjectileAttack : AC_ProjectileAttack</div></div><div class="stem"></div><div class="box leaf"><div class="nm">BP_Weapon_TestLauncher</div><div class="tag">spawns BP_BaseProjectile</div></div></div>
-      <div class="col"></div>
-    </div>
-  </div></div>
-
-  <div class="tw"><table>
-    <tr><th>Piece</th><th>Job</th></tr>
-    <tr><td><code>BP_BaseWeapon</code></td><td>Reads its <code>DT_Weapons</code> row (<code>ApplyWeaponData</code>), loads the soft assets, finds the muzzle, gates firing (<code>FireAt</code>), plays the fire animation, reports noise, and raises the events the rest of the game listens to. Has no ammo of its own; it asks through four overridable functions: <code>TryConsumeAmmo</code>, <code>IsReloading</code>, <code>IsAmmoEmpty</code>, <code>GetAmmo</code>, plus <code>StartReload</code>.</td></tr>
-    <tr><td><code>BP_BaseRangeWeapon</code></td><td>Parent of every weapon that uses ammunition. Owns <code>AmmoComp</code>, sets it up from the row's <code>MagSize</code>, <code>ReloadTime</code> and <code>HasInfiniteAmmo</code>, and answers the base's ammo functions from it.</td></tr>
-    <tr><td><code>BP_BaseMeleeWeapon</code></td><td>Parent of close-range weapons. No ammo. <code>ExecuteAttack</code> calls <code>MeleeAttack.Swing</code> from the holder towards the aim point.</td></tr>
-    <tr><td><code>AC_WeaponAmmo</code></td><td>Magazine and reload. <code>Setup</code>, <code>ConsumeRound</code>, <code>StartReload</code>; variables <code>Ammo</code>, <code>MagSize</code>, <code>IsReloading</code>.</td></tr>
-    <tr><td><code>AC_HitScanAttack</code></td><td>Instant line trace. Ignores the shooter and everything attached to it, applies spread, falloff and weak-point multiplier, plays the impact effect.</td></tr>
-    <tr><td><code>AC_MeleeAttack</code></td><td>Sphere sweep from the holder for the row's <code>Range</code>, <code>SwingRadius</code> (45 cm) wide. Damages the first hostile it meets with the row's <code>Damage</code> times the weak-point multiplier; no falloff.</td></tr>
-    <tr><td><code>AC_ProjectileAttack</code></td><td>Spawns the projectile class and launches it. The projectile reports its hit back to this component.</td></tr>
-    <tr><td><code>BP_BaseProjectile</code></td><td>Collision sphere, visible mesh and projectile movement. Ignores its shooter, damages what it hits, then destroys itself. Lifetime is range ÷ speed.</td></tr>
-  </table></div>
-
-  <h3>What happens on a shot</h3>
-  <div class="flow"><span>Input or AI calls <code>FireAt(AimPoint)</code></span><i>→</i><span>Can fire? not reloading? interval passed?</span><i>→</i><span><code>TryConsumeAmmo</code> (a range weapon uses a round; empty starts a reload)</span><i>→</i><span><code>ExecuteAttack(Start, AimPoint)</code></span><i>→</i><span>Hitscan trace, projectile spawn or melee sweep</span><i>→</i><span>Target's <code>TakeHit</code> via <code>BPI_Combatant</code></span></div>
-  <p><code>ExecuteAttack</code> is empty on the base. The hitscan, projectile and melee bases each override it and forward to their own component. That override is the only thing a new kind of weapon has to supply.</p>
-
-  <h3>Events to listen to</h3>
-  <div class="tw"><table>
-    <tr><th>Dispatcher on the weapon</th><th>Fires when</th><th>Used by</th></tr>
-    <tr><td><code>OnAmmoChanged(NewAmmo, MagazineSize)</code></td><td>A round is used or a reload ends</td><td><code>WBP_Game</code> ammo counter</td></tr>
-    <tr><td><code>OnReloadStarted(Duration)</code></td><td>A reload begins</td><td>HUD, enemy reload state, the character's reload animation</td></tr>
-    <tr><td><code>OnFired</code></td><td>A shot leaves the weapon</td><td>Character aim hold and fire pose</td></tr>
-    <tr><td><code>OnHitConfirmed(IsKilled)</code></td><td>A hostile was hit</td><td>Hit feedback</td></tr>
-    <tr><td><code>OnDamageDealt(Target, Amount, HitLocation, IsWeakPoint)</code></td><td>Damage was applied</td><td>Floating damage numbers</td></tr>
-  </table></div>
-  <div class="tip">To reach a character's weapon from another Blueprint, call the interface message <code>GetWeapon</code> on <code>BPI_Combatant</code>. To read its ammo, call <code>GetAmmo</code>, <code>IsAmmoEmpty</code> or <code>IsReloading</code> on the weapon; they work for every kind of weapon, and a melee weapon reports 0 / 0, never empty. <code>WBP_Game</code> hides the ammo counter when the magazine size is 0.</div>
-  <p>Muzzle position comes from <code>MuzzleSocket</code> (default <code>FX_Gun_Barrel</code>). Enemies override it to <code>Muzzle_R</code> and set <code>IsFiringFromEyes</code> in <code>BP_BaseEnemy.SetupCombat</code>, so their shots are traced from eye height and are not blocked by the cover they lean over.</p>
-</section>
-
-<section id="new-weapon">
-  <h2>Add a weapon</h2>
-  <ol class="steps">
-    <li><b>Pick the base.</b> Instant hit: <code>BP_BaseHitScanWeapon</code>. Visible, travelling shot: <code>BP_BaseProjectileWeapon</code>. Close-range swing: <code>BP_BaseMeleeWeapon</code>.</li>
-    <li><b>Create the class.</b> In <code>CoverShooter/Weapons</code>, right-click the base → <i>Create Child Blueprint Class</i>. Name it <code>BP_Weapon_YourName</code>.</li>
-    <li><b>Add the row.</b> Open <code>DT_Weapons</code>, add a row (the row name is the weapon's id, for example <code>Shotgun</code>). Set <code>WeaponClass</code> to the class from step 2 and fill in the stats, <code>HeldMesh</code>, <code>FireAnim</code>, <code>AimAnim</code>, <code>ReloadAnim</code>, <code>ImpactFX</code> and <code>FireSound</code>. If the mesh sits wrong in the hand, turn or move it with <code>HeldMeshOffset</code>.</li>
-    <li><b>Point the class at its row.</b> In the new Blueprint's Class Defaults set <code>WeaponRow</code> to the row name.</li>
-    <li><b>Melee weapons only.</b> <code>Range</code> is the reach in cm (around 200) and <code>FireInterval</code> the time between swings. The ammo, spread, falloff and projectile columns are ignored. Set a small <code>NoiseRange</code>.</li>
-    <li><b>Projectile weapons only.</b> Set <code>ProjectileClass</code> and <code>ProjectileSpeed</code> on the row. For a different-looking or different-behaving shot, make a child of <code>BP_BaseProjectile</code> and use that class.</li>
-    <li><b>Give it to a unit.</b> In <code>DT_Characters</code>, set that unit's <code>WeaponRow</code> to the new row name. The character loads the class from the weapon row when it spawns.</li>
-    <li><b>Test.</b> Play in <code>L_TestGym</code>. Check the held mesh shows, the HUD counter matches <code>MagSize</code>, a hit deals the expected damage, and reload refills.</li>
-  </ol>
-  <div class="tip"><code>TestLauncher</code> (row) and <code>BP_Weapon_TestLauncher</code> (class) are a projectile example; <code>Baton</code> (row) and <code>BP_Weapon_Baton</code> (class) are a melee example. To try a row, set the Player row's <code>WeaponRow</code> to it or add it to <code>SpareWeaponRows</code>.</div>
-  <h3>Carrying more than one weapon</h3>
-  <p>List the extra weapons in the unit's <code>SpareWeaponRows</code> in <code>DT_Characters</code>. The character starts with <code>WeaponRow</code> in hand. <code>IA_SwitchWeapon</code> sends the <code>SwitchWeapon</code> message, and <code>BP_BaseCombatCharacter</code> moves to the next weapon in the list and wraps back to the first. The Player row carries <code>Revolver</code>, <code>SuppressedPistol</code> and <code>Baton</code>.</p>
-  <ul>
-    <li>Each carried weapon is its own actor and keeps its own ammunition while it is put away.</li>
-    <li>A weapon that is reloading cannot be switched away from.</li>
-    <li>The hand shows the current weapon's <code>HeldMesh</code>. A row with no <code>HeldMesh</code> shows an empty hand.</li>
-    <li>The HUD hides the ammo counter for a weapon with no magazine and shows the weapon's <code>DisplayName</code> for a moment after a switch.</li>
-    <li><code>Baton</code> swings with <code>AS_MeleeRiotBatonSwingAttack_02_Manny</code>, set in the row's <code>FireAnim</code>.</li>
-  </ul>
-  <h3>Suppressed weapons</h3>
-  <p>A suppressed weapon is an ordinary weapon row with a small <code>NoiseRange</code>. The row <code>SuppressedPistol</code> (class <code>BP_Weapon_SuppressedPistol</code>) is set up this way: heard at 400 cm, 18 damage, falloff from 800 to 2500 cm. The player carries it as a spare weapon. An enemy inside the noise range still runs to investigate the shot.</p>
-  <h3>A new kind of weapon</h3>
-  <p>Add a new abstract child of <code>BP_BaseRangeWeapon</code> if it uses ammunition (for example a beam), or of <code>BP_BaseWeapon</code> if it does not. Give it its own attack component, override <code>ExecuteAttack</code> to call that component, and bind the component's hit event to the weapon's <code>OnDamageDealt</code> and <code>OnHitConfirmed</code>. <code>BP_BaseHitScanWeapon</code> shows the pattern: one override and one handler.</p>
-</section>
-
-<section id="characters">
-  <h2>Base character and health</h2>
-  <p><code>BP_BaseCombatCharacter</code> is the parent of both <code>BP_Player</code> and <code>BP_BaseEnemy</code>. Every shared mechanism is on it: reading the character row, spawning and holding the weapon, the aim and fire poses, weak points, sliding, death, vault and climb, stealth visibility and the animation budget. Children set data and rig details in <code>SetupCombat</code> and Class Defaults.</p>
-  <div class="tw"><table>
-    <tr><th>Piece</th><th>Job</th></tr>
-    <tr><td><code>CharacterRow</code></td><td>Row name in <code>DT_Characters</code>. Applied once by <code>ApplyCharacterData</code>.</td></tr>
-    <tr><td><code>AC_Health</code></td><td>Owns <code>Health</code>, <code>MaxHealth</code>, <code>IsDead</code>, regeneration and the last attacker. All damage ends here.</td></tr>
-    <tr><td><code>WeaponSlot</code> + <code>GetWeapon</code></td><td>Child-actor component that holds the weapon. <code>GetWeapon</code> creates it on first use from the weapon row's class.</td></tr>
-    <tr><td><code>LookClass</code></td><td>The visual character (<code>BP_Manny</code> for the player, <code>BP_UE4_Mannequin</code> for enemies). The sample's animation rig drives it.</td></tr>
-  </table></div>
-  <h3><code>BPI_Combatant</code> messages</h3>
-  <div class="tw"><table>
-    <tr><th>Message</th><th>Use</th></tr>
-    <tr><td><code>GetTeam</code></td><td>The character's <code>EN_Team</code> value. Compare two teams to decide hostility.</td></tr>
-    <tr><td><code>TakeHit(Amount, FromLocation, DamageCauser)</code> → <code>IsKilled</code></td><td>Apply damage</td></tr>
-    <tr><td><code>GetDamageMultiplier(TraceStart, TraceEnd)</code></td><td>Weak-point multiplier for a shot along that line</td></tr>
-    <tr><td><code>IsDead</code>, <code>IsInCover</code>, <code>CanAttack</code></td><td>State queries</td></tr>
-    <tr><td><code>GetWeapon</code>, <code>SetAiming</code></td><td>Weapon access and aim pose</td></tr>
-    <tr><td><code>SwitchWeapon</code> → <code>HasSwitched</code></td><td>Change to the next carried weapon. <code>GetWeapon</code> returns the new one afterwards.</td></tr>
-    <tr><td><code>SetReady(Level)</code></td><td>Weapon posture: 0 lowered, 1 half raised, 2 raised</td></tr>
-    <tr><td><code>Bark(Line, Duration)</code></td><td>Show a short line above the character</td></tr>
-    <tr><td><code>CallOut</code></td><td>Play the call-out animation and sound while an enemy alerts its squad</td></tr>
-    <tr><td><code>CanBeTakenDown(Attacker)</code></td><td>Whether a takedown is allowed right now. The base answers no; <code>BP_BaseEnemy</code> answers yes while unaware or suspicious.</td></tr>
-    <tr><td><code>ReceiveTakedown(Attacker)</code></td><td>Kill silently, through <code>AC_Health</code></td></tr>
-    <tr><td><code>PlayUpperBodyAnim(Anim, PlayRate)</code></td><td>Play an animation on the upper body while the legs keep moving</td></tr>
-    <tr><td><code>PlayFullBodyAnim(Anim, PlayRate)</code> → <code>HasPlayed</code></td><td>Play an animation on the whole body of the look, feet included</td></tr>
-    <tr><td><code>SetCoverPose(IsInCover, IsLow, IsLeft)</code></td><td>Show or clear the cover pose. <code>IsLow</code> picks the crouched set, <code>IsLeft</code> the left-edge idle.</td></tr>
-    <tr><td><code>SetCoverAnchor(Location, Yaw, IsEntering)</code></td><td>Where to stand and which way to face for the next cover pose. <code>IsEntering</code> true plays the enter animation.</td></tr>
-    <tr><td><code>SetCoverWalk(Direction, Speed)</code></td><td>Show the walk along the wall: <code>Direction</code> 1 right, -1 left, 0 back to the idle. <code>Speed</code> is the ground speed in cm per second, used to time the steps.</td></tr>
-    <tr><td><code>SetCoverPeek(IsPeeking)</code></td><td>Step out of the cover pose to shoot, or step back in. Returns <code>HasPeeked</code>, false when the character is not in a cover pose.</td></tr>
-    <tr><td><code>GetVisibility</code></td><td>How visible this character is to stealth detection (stance, movement, shadow)</td></tr>
-    <tr><td><code>SetInShadow(IsInside)</code></td><td>Sent by a <code>BP_ShadowVolume</code> when the character enters or leaves it. The character's <code>IsInShadow</code> is true while it is inside at least one volume.</td></tr>
-    <tr><td><code>TraverseObstacle(Destination, Link)</code></td><td>Asked by a traversal link to vault or climb</td></tr>
-    <tr><td><code>Despawn</code></td><td>Remove the character cleanly (used by checkpoints)</td></tr>
-  </table></div>
-  <div class="note"><b>Rule:</b> attacks and team checks go through these messages. Enemies can target any hostile team.</div>
-</section>
-
-<section id="new-unit">
-  <h2>Add a unit</h2>
-  <ol class="steps">
-    <li><b>Add the row.</b> In <code>DT_Characters</code>, add a row (for example <code>HeavyEnemy</code>). Set <code>Team</code>, health, <code>WeaponRow</code> and weak points. Duplicating the <code>Enemy</code> row is the fastest start.</li>
-    <li><b>Create the class.</b> For an AI enemy: child of <code>BP_BaseEnemy</code>. That brings the AI controller, brain, state tree and perception. For a non-AI or differently controlled character: child of <code>BP_BaseCombatCharacter</code>.</li>
-    <li><b>Point it at the row.</b> Class Defaults → <code>CharacterRow</code> = the row name. Leave <code>StealthRow</code> as <code>Default</code> unless you add a stealth row for it.</li>
-    <li><b>Different look.</b> Change <code>LookClass</code> or the mesh, then fix the rig details for that skeleton: <code>HandSocketR/L</code>, <code>GripOffsetR/L</code>, and the weapon's muzzle socket in the <code>SetupCombat</code> override. Same skeleton: nothing to change.</li>
-    <li><b>Different weapon.</b> Set <code>WeaponRow</code> on the character row. Make sure the weapon row's <code>FireAnim</code> and <code>AimAnim</code> suit the unit's skeleton.</li>
-    <li><b>Place it.</b> Drag it into a level that has a nav mesh, cover slots and a <code>BP_SquadDirector</code>. Optionally assign a <code>PatrolPath</code> on the instance.</li>
-    <li><b>Different way of fighting.</b> Set <code>CombatTree</code> in Class Defaults (see <a href="#combat-trees">Combat trees</a>). <code>BP_MeleeEnemy</code> is an example: row <code>MeleeEnemy</code>, weapon row <code>Baton</code>, tree <code>ST_Combat_Melee</code>.</li>
-    <li><b>Test.</b> In <code>L_TestGym</code>: it should stand idle or patrol, notice you through the awareness meter, take cover, shoot, and die at the health you set.</li>
-  </ol>
-  <h3>Target dummy</h3>
-  <p><code>BP_TargetDummy</code> is a child of <code>BP_BaseCombatCharacter</code> with no AI: it stands still, takes hits and heals back. It reads the <code>TargetDummy</code> row of <code>DT_Characters</code>, which copies the <code>Enemy</code> row's team and hit zones with <code>MaxHealth</code> 100000, <code>RegenDelay</code> 0.5 and <code>RegenRate</code> 100000. Drag it into any level to test damage. To make it mimic another unit, copy that unit's hit zone arrays into the row and set <code>LookClass</code> on the Blueprint.</p>
-  <h3>A new team</h3>
-  <p>Open <code>EN_Team</code> and add an entry (for example <code>Raiders</code>), then pick it in the <code>Team</code> column of the row. Any two units on different teams treat each other as hostile, so a third team fights both the player and the existing enemies with no other change.</p>
-</section>
-
-<section id="ai">
-  <h2>Enemy AI: brain and state tree</h2>
-  <div class="tw"><table>
-    <tr><th>Piece</th><th>Job</th></tr>
-    <tr><td><code>BP_BaseEnemyController</code></td><td>AI controller. Runs perception (sight, hearing, damage) and the state tree.</td></tr>
-    <tr><td><code>AC_EnemyBrain</code></td><td>The enemy's memory. Turns perception into plain boolean flags and values, keeps the list of known hostiles and picks the best target, runs the awareness meter, claims cover slots, and fires the weapon (<code>TryFire</code>, <code>FireAtTarget</code>).</td></tr>
-    <tr><td><code>ST_Enemy</code></td><td>The state tree every enemy runs. Decides which state is active by reading brain flags. Its Combat state is a slot filled by a combat tree.</td></tr>
-    <tr><td><code>ST_Combat_Shooter</code></td><td>Combat tree for enemies with guns: cover, peeking, flanking, advancing, retreating, firing from the open.</td></tr>
-    <tr><td><code>ST_Combat_Melee</code></td><td>Combat tree for melee enemies: chase and attack.</td></tr>
-    <tr><td><code>STT_*</code> tasks</td><td>One Blueprint per behaviour. A task does the work of a state: move, aim, shoot, wait.</td></tr>
-    <tr><td><code>STC_BrainFlag</code></td><td>The one condition used on transitions. Set <code>Flag</code> to a brain variable name and tick <code>IsInverted</code> for "not".</td></tr>
-  </table></div>
-  <p>The split matters when you change behaviour: <b>the brain decides facts, the tree decides what to do about them, tasks do it.</b> To change when something happens, change the flag logic in the brain or the transition condition. To change how it is done, change the task.</p>
-  <h3>Brain flags you will use in conditions</h3>
-  <div class="tw"><table>
-    <tr><th>Flag</th><th>Type</th><th>True when</th><th>Used for</th></tr>
-    <tr><td colspan="4"><b>Target</b></td></tr>
-    <tr><td><code>HasTarget</code></td><td class="ty">Boolean</td><td>A hostile has been detected (<code>SetTarget</code>) and not yet dropped (<code>ClearTarget</code>).</td><td>Entering Combat; the takedown check</td></tr>
-    <tr><td><code>HasLOS</code></td><td class="ty">Boolean</td><td>The controller has a clear line of sight to the target this tick.</td><td>Peek and fire; flanking</td></tr>
-    <tr><td><code>IsTargetLost</code></td><td class="ty">Boolean</td><td>The target has not been seen for <code>TargetLostTime</code>.</td><td>Leaving Combat for Search</td></tr>
-    <tr><td><code>IsInCombat</code></td><td class="ty">Boolean</td><td><code>HasTarget</code> and not <code>IsTargetLost</code>.</td><td>The Combat state and everything under it</td></tr>
-    <tr><td><code>_isTargetFar</code></td><td class="ty">Boolean</td><td>The last known target position is further than <code>FarTargetDistance</code>.</td><td><code>CanAdvance</code></td></tr>
-    <tr><td><code>_isTargetInCover</code></td><td class="ty">Boolean</td><td>The target answers <code>IsInCover</code> true.</td><td>Fire decisions</td></tr>
-    <tr><td colspan="4"><b>Self</b></td></tr>
-    <tr><td><code>IsDead</code></td><td class="ty">Boolean</td><td>Health reached zero (<code>HandleDeath</code>).</td><td>The Dead state; stops every other state</td></tr>
-    <tr><td><code>IsHeavyHit</code></td><td class="ty">Boolean</td><td>A hit large enough to stagger arrived. Cleared when the HitReact task ends.</td><td>The HitReact state</td></tr>
-    <tr><td><code>_isHealthLow</code></td><td class="ty">Boolean</td><td>Health is under <code>LowHealthFraction</code> of maximum.</td><td><code>IsRetreatWanted</code></td></tr>
-    <tr><td><code>IsAmmoEmpty</code></td><td class="ty">Boolean</td><td>The weapon answers <code>IsAmmoEmpty</code> true.</td><td>The Reload state; blocks <code>CanPeek</code></td></tr>
-    <tr><td><code>_isSuppressed</code></td><td class="ty">Boolean</td><td>Suppression on <code>AC_Health</code> is above <code>SuppressedThreshold</code>.</td><td>Blocks <code>CanPeek</code>, so the enemy hunkers</td></tr>
-    <tr><td colspan="4"><b>Cover</b></td></tr>
-    <tr><td><code>HasSlot</code></td><td class="ty">Boolean</td><td>A cover slot is reserved (<code>CurrentSlot</code> is valid).</td><td>Moving to cover</td></tr>
-    <tr><td><code>IsAtSlot</code></td><td class="ty">Boolean</td><td>Within <code>SlotArriveDistance</code> of the reserved slot.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
-    <tr><td><code>_isCoverCompromised</code></td><td class="ty">Boolean</td><td>The target is within <code>CoverCompromisedDistance</code> of the slot or on the wrong side of it.</td><td><code>IsInCover</code>, <code>_isCoverNeeded</code></td></tr>
-    <tr><td><code>IsInCover</code></td><td class="ty">Boolean</td><td><code>IsAtSlot</code> and not <code>_isCoverCompromised</code>.</td><td>The InCover states (Hunker, PeekAndShoot, Reload)</td></tr>
-    <tr><td><code>_isCoverNeeded</code></td><td class="ty">Boolean</td><td>Has a target and is not at a slot, or the slot is compromised.</td><td><code>IsSeekingCover</code>, <code>IsLeavingCover</code></td></tr>
-    <tr><td><code>_hasNoCover</code></td><td class="ty">Boolean</td><td>A cover search failed recently; true until <code>NoCoverUntil</code>.</td><td>Stops repeated cover searches; the enemy fires from the open</td></tr>
-    <tr><td><code>IsStandingGround</code></td><td class="ty">Boolean</td><td>Rolled <code>StandGroundChance</code> when cover became needed; true for <code>StandGroundTime</code>.</td><td>The OpenFire state instead of TakeCover</td></tr>
-    <tr><td><code>IsSeekingCover</code></td><td class="ty">Boolean</td><td><code>_isCoverNeeded</code> and not <code>_hasNoCover</code> and not <code>IsStandingGround</code>.</td><td>The TakeCover state</td></tr>
-    <tr><td><code>IsLeavingCover</code></td><td class="ty">Boolean</td><td>In cover and one of: cover needed, flank wanted, retreat wanted, can advance.</td><td>Leaving the InCover states</td></tr>
-    <tr><td><code>CanPeek</code></td><td class="ty">Boolean</td><td><code>HasToken</code>, not suppressed and not out of ammo.</td><td>PeekAndShoot instead of Hunker</td></tr>
-    <tr><td colspan="4"><b>Squad</b></td></tr>
-    <tr><td><code>HasToken</code></td><td class="ty">Boolean</td><td>The squad director granted an attack token (<code>RequestToken</code>).</td><td><code>CanPeek</code>; only token holders fire aimed shots</td></tr>
-    <tr><td><code>IsFlankWanted</code></td><td class="ty">Boolean</td><td>In cover with no line of sight for <code>FlankWaitTime</code>.</td><td>Asks the director for a flank</td></tr>
-    <tr><td><code>IsFlankApproved</code></td><td class="ty">Boolean</td><td>The director approved the flank (one flanker at a time).</td><td>The Flank state</td></tr>
-    <tr><td><code>CanAdvance</code></td><td class="ty">Boolean</td><td>In cover for <code>AdvanceWaitTime</code> and the target is far.</td><td>The Advance state</td></tr>
-    <tr><td><code>IsRetreatWanted</code></td><td class="ty">Boolean</td><td><code>_isHealthLow</code> and not <code>HasRetreated</code>.</td><td>The Retreat state</td></tr>
-    <tr><td><code>HasRetreated</code></td><td class="ty">Boolean</td><td>A retreat has already been done.</td><td>Limits retreating to once</td></tr>
-    <tr><td><code>IsCallingOut</code></td><td class="ty">Boolean</td><td>Shouting to the squad after spotting a hostile; true for <code>CallOutTime</code>.</td><td>Blocks the combat bark; killing the enemy while true cancels the call-out</td></tr>
-    <tr><td colspan="4"><b>Stealth and patrol</b></td></tr>
-    <tr><td><code>IsSuspicious</code></td><td class="ty">Boolean</td><td>Awareness passed <code>SuspiciousAt</code>, or a quiet footstep was heard.</td><td>The Suspicious state</td></tr>
-    <tr><td><code>HasHeardNoise</code></td><td class="ty">Boolean</td><td>There is a place to investigate: a noise, a call-out, a distraction, an alarm or awareness past <code>InvestigateAt</code>.</td><td>The Investigate state; blocks takedown</td></tr>
-    <tr><td><code>IsNoiseUrgent</code></td><td class="ty">Boolean</td><td>The place to investigate should be reached at a run (gunshot, call-out, alarm). False for loud steps and distractions.</td><td>Run or walk speed in Investigate</td></tr>
-    <tr><td><code>HasFoundBody</code></td><td class="ty">Boolean</td><td>A dead squad mate has been seen (<code>FindBody</code>).</td><td>The InvestigateBody state</td></tr>
-    <tr><td><code>IsCheckingAlly</code></td><td class="ty">Boolean</td><td>Sent by the director to check on a silent squad mate.</td><td>The CheckOnAlly state</td></tr>
-    <tr><td><code>IsCautious</code></td><td class="ty">Boolean</td><td>The squad has been disturbed (<code>BecomeCautious</code>). Stays true until the level reloads.</td><td>Faster detection, wider view, weapon kept raised</td></tr>
-    <tr><td><code>HasPatrol</code></td><td class="ty">Boolean</td><td>A <code>BP_PatrolPath</code> is assigned.</td><td>Patrol instead of Idle</td></tr>
-    <tr><td><code>IsReturningToPost</code></td><td class="ty">Boolean</td><td>The enemy left its post or route and has not walked back yet.</td><td>The ReturnToPost state</td></tr>
-  </table></div>
-  <h3>Thresholds behind the flags</h3>
-  <p>These are variables on <code>AC_EnemyBrain</code>. Change the class default to affect every enemy, or select a placed enemy and change it on its brain component for that enemy only.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Meaning</th><th>Default</th></tr>
-    <tr><td><code>TargetLostTime</code></td><td class="ty">Float</td><td>Seconds without seeing the target before it counts as lost</td><td>6</td></tr>
-    <tr><td><code>FarTargetDistance</code></td><td class="ty">Float</td><td>Distance in cm beyond which the target counts as far</td><td>2000</td></tr>
-    <tr><td><code>LowHealthFraction</code></td><td class="ty">Float</td><td>Health fraction under which the enemy wants to retreat</td><td>0.3</td></tr>
-    <tr><td><code>SuppressedThreshold</code></td><td class="ty">Float</td><td>Suppression (0 to 1) above which the enemy stops peeking</td><td>0.6</td></tr>
-    <tr><td><code>SlotArriveDistance</code></td><td class="ty">Float</td><td>Distance in cm at which the enemy counts as being at its cover slot</td><td>150</td></tr>
-    <tr><td><code>CoverCompromisedDistance</code></td><td class="ty">Float</td><td>Cover is compromised when the target is closer than this, in cm</td><td>400</td></tr>
-    <tr><td><code>FlankWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover without line of sight before asking to flank</td><td>8</td></tr>
-    <tr><td><code>AdvanceWaitTime</code></td><td class="ty">Float</td><td>Seconds in cover with a far target before advancing</td><td>5</td></tr>
-    <tr><td><code>MaxCoverPathLength</code></td><td class="ty">Float</td><td>Longest walk to a cover slot, in cm, measured along the route. Slots further than this are skipped; with none in range the enemy fires from the open.</td><td>1200</td></tr>
-    <tr><td><code>MaxCoverPathChecks</code></td><td class="ty">Integer</td><td>How many of the best-scoring slots have their route measured per search</td><td>6</td></tr>
-    <tr><td><code>StandGroundChance</code></td><td class="ty">Float</td><td>Chance (0 to 1) that an enemy who needs cover stands and shoots instead. 0 turns it off.</td><td>0.35</td></tr>
-    <tr><td><code>StandGroundTime</code></td><td class="ty">Float</td><td>Seconds it stands and shoots before going for cover</td><td>6</td></tr>
-  </table></div>
-  <p>Values that are not booleans:</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>Awareness</code></td><td class="ty">Float</td><td>0 to 100, how sure the enemy is that it sees a hostile</td></tr>
-    <tr><td><code>AlertLevel</code></td><td class="ty">EN_AlertLevel</td><td>Unaware, Suspicious, Investigating, Combat, Searching or Cautious</td></tr>
-    <tr><td><code>Target</code></td><td class="ty">Actor</td><td>The hostile being fought</td></tr>
-    <tr><td><code>LastKnownLocation</code></td><td class="ty">Vector</td><td>Where the target was last seen</td></tr>
-    <tr><td><code>SuspectLocation</code>, <code>NoiseLocation</code></td><td class="ty">Vector</td><td>Where a suspicious enemy looks; where an investigating enemy goes</td></tr>
-    <tr><td><code>BodyLocation</code>, <code>AllyCheckLocation</code></td><td class="ty">Vector</td><td>Destination of InvestigateBody and CheckOnAlly</td></tr>
-    <tr><td><code>PostLocation</code></td><td class="ty">Vector</td><td>Where the enemy stood before it was disturbed</td></tr>
-    <tr><td><code>CurrentSlot</code></td><td class="ty">BP_CoverSlot</td><td>The reserved cover slot</td></tr>
-  </table></div>
-  <p>Names with an underscore are private to the brain. They work as a <code>Flag</code> value too, because <code>STC_BrainFlag</code> looks the flag up by name.</p>
-</section>
-
-<section id="states">
-  <h2>States</h2>
-  <p>The tree picks the first child whose entry conditions pass, top to bottom, so order is priority.</p>
-  <div class="tw"><table>
-    <tr><th>State</th><th>Task</th><th>What the enemy does</th><th>Leaves when</th></tr>
-    <tr><td><span class="st w">Dead</span></td><td>—</td><td>Stops everything. The body stays and can be found.</td><td>Never</td></tr>
-    <tr><td><span class="st w">HitReact</span></td><td><code>STT_HitReact</code></td><td>Staggers after a heavy hit</td><td>Reaction finishes → re-evaluate</td></tr>
-    <tr><td><span class="st">Combat</span></td><td><code>STT_CombatFocus</code></td><td>Parent of all fighting states. Keeps focus on the target.</td><td>Dies, heavy hit, or no longer in combat</td></tr>
-    <tr><td>&nbsp;&nbsp;Retreat</td><td><code>STT_TakeCover</code></td><td>Falls back to cover further from the target (<code>EQS_RetreatCover</code>)</td><td>Arrives or fails</td></tr>
-    <tr><td>&nbsp;&nbsp;AcquireCover</td><td><code>STT_TakeCover</code></td><td>Claims the best slot within <code>MaxCoverPathLength</code> and runs to it (<code>EQS_FindCover</code>)</td><td>Success → InCover. Failure → OpenFire.</td></tr>
-    <tr><td>&nbsp;&nbsp;Flank</td><td><code>STT_TakeCover</code></td><td>Moves to cover on the target's side (<code>EQS_FlankCover</code>), if the director approved</td><td>Arrives or fails</td></tr>
-    <tr><td>&nbsp;&nbsp;Advance</td><td><code>STT_TakeCover</code></td><td>Moves to closer cover (<code>EQS_AdvanceCover</code>)</td><td>Arrives or fails</td></tr>
-    <tr><td>&nbsp;&nbsp;InCover</td><td><code>STT_CoverPose</code></td><td>Parent of the three in-cover states. Holds the crouch or stand pose.</td><td>Cover compromised or told to leave</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Reload</td><td><code>STT_Reload</code></td><td>Reloads while hidden</td><td>Reload finishes</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;PeekAndShoot</td><td><code>STT_PeekAndFire</code></td><td>With a token: leans out, aims, fires a burst, returns</td><td>Burst finishes</td></tr>
-    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Hunker</td><td><code>STT_Hunker</code></td><td>Stays down: no token, or suppressed</td><td>Timer finishes</td></tr>
-    <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available, or standing ground: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open. An enemy standing ground with a line of sight stays where it is.</td><td>Burst finishes</td></tr>
-    <tr><td>&nbsp;&nbsp;Chase (melee)</td><td><code>STT_MeleeChase</code></td><td>Sprints at the target until it is within <code>ReachFraction</code> of the weapon's <code>Range</code>. Gives up and starts again after <code>ChaseTimeout</code> (6 s).</td><td>In reach → Attack</td></tr>
-    <tr><td>&nbsp;&nbsp;Attack (melee)</td><td><code>STT_MeleeAttack</code></td><td>Stops, takes a token from the director, swings after <code>WindUpTime</code> (0.25 s), then recovers for <code>RecoverTime</code> (1.1 s). Without a token it waits <code>TokenWaitTime</code> (1.5 s).</td><td>Finishes → Chase</td></tr>
-    <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: goes to the last known location, then every 4 s moves to a new point, alternating cover slots within <code>SearchSlotRadius</code> and points from <code>EQS_SearchPoints</code>. The director gives each point to one enemy only. Lasts <code>SearchTime</code> (25 s).</td><td>Target seen → Combat. Search ends → ReturnToPost, Cautious.</td></tr>
-    <tr><td><span class="st">InvestigateBody</span></td><td><code>STT_InvestigateBody</code></td><td>Has seen a dead squad mate: says "Man down!", runs to the body, crouches over it for 2 s, then raises the alarm</td><td>Alarm raised → Investigate (looks around). Gains a target → Combat.</td></tr>
-    <tr><td><span class="st">Investigate</span></td><td><code>STT_Investigate</code></td><td>Goes to a noise, or to where a hostile was seen once awareness passes the investigate level, weapon raised. Runs for a gunshot or a squad call-out, walks otherwise. On arrival it turns to face three points around the spot, 1.5 s each (<code>EQS_InvestigatePoints</code>).</td><td>Awareness fills → Combat. Look-around done, or 20 s passed → ReturnToPost.</td></tr>
-    <tr><td><span class="st">CheckOnAlly</span></td><td><code>STT_CheckOnAlly</code></td><td><b>Off by default.</b> Sent by the director's radio check: walks to where a missing squad mate died</td><td>Sees the body → InvestigateBody. Arrives and finds nothing, or cannot get there → ReturnToPost, Cautious.</td></tr>
-    <tr><td><span class="st">Suspicious</span></td><td><code>STT_Suspicious</code></td><td>Stops, turns to where it glimpsed or heard something, half-raises its weapon and stares</td><td>Awareness reaches the investigate level, or a loud step was heard 1.2 s ago → Investigate. Awareness at 0 for 2 s (and 3 s after a noise) → ReturnToPost.</td></tr>
-    <tr><td><span class="st">ReturnToPost</span></td><td><code>STT_ReturnToPost</code></td><td>Walks back to the nearest patrol point, or to where it was placed and turns to its original facing</td><td>Arrives → Patrol or Idle. Interrupted by anything above it.</td></tr>
-    <tr><td><span class="st">Patrol</span></td><td><code>STT_Patrol</code></td><td>Walks its patrol path</td><td>Combat, a noise, a call-out, or becoming suspicious</td></tr>
-    <tr><td><span class="st">Idle</span></td><td><code>STT_Idle</code></td><td>Stands at its post</td><td>Same as Patrol, and when a patrol path is assigned</td></tr>
-  </table></div>
-  <h3>Add a state</h3>
-  <ol>
-    <li>Duplicate the closest <code>STT_*</code> task in <code>AI/Tasks</code> and change what it does. Tasks get the enemy as <code>Actor</code> and find the brain with Get Component By Class.</li>
-    <li>If the state needs a new trigger, add a boolean to <code>AC_EnemyBrain</code> and set it where the fact becomes true.</li>
-    <li>In <code>ST_Enemy</code> (or in a combat tree for a fighting state), add the state at the right priority, add the task, and add an enter condition or transition using <code>STC_BrainFlag</code> with your flag's name.</li>
-    <li>Add a transition out (usually <i>On State Completed → Root</i> or to its parent) so the tree re-evaluates.</li>
-    <li>Compile the state tree and save.</li>
-  </ol>
-<h3 id="combat-trees">Combat trees</h3>
-  <p>Everything outside combat (patrol, suspicion, investigating, searching, bodies, hit reactions, death) is in <code>ST_Enemy</code> and is the same for every enemy. The Combat state in <code>ST_Enemy</code> carries the gameplay tag <code>AI.Combat</code> and runs a separate tree. Which tree is set per enemy Blueprint: <code>CombatTree</code> in Class Defaults. <code>BP_BaseEnemy</code> uses <code>ST_Combat_Shooter</code>; <code>BP_MeleeEnemy</code> uses <code>ST_Combat_Melee</code>. The states from Retreat to OpenFire in the table above are in <code>ST_Combat_Shooter</code>; Chase and Attack are in <code>ST_Combat_Melee</code>.</p>
-  <p>To give an enemy a new way of fighting:</p>
-  <ol>
-    <li>Duplicate <code>ST_Combat_Melee</code> and rename it.</li>
-    <li>Keep the top state with <code>STT_CombatFocus</code>, and replace Chase and Attack with your own states and tasks.</li>
-    <li>On the enemy Blueprint, set <code>CombatTree</code> to the new tree.</li>
-  </ol>
-</section>
-
-<section id="squad">
-  <h2>Squad director, tokens and call-outs</h2>
-  <p><code>BP_SquadDirector</code> coordinates one squad of enemies. Tokens, flanking, call-outs, caution, alarms and bodies all stay inside one squad. On begin play each brain registers with the nearest director whose <code>SquadRadius</code> reaches it; an enemy outside every radius joins the director whose <code>SquadRadius</code> is 0. Spawners and thrown distractions pick their director the same way, by their own position.</p>
-  <ul>
-    <li><b>One squad for the whole level.</b> Place one director and leave <code>SquadRadius</code> at 0.</li>
-    <li><b>A squad per fight.</b> Place a director in the middle of each fight and set its <code>SquadRadius</code> to cover that fight's enemies and spawners. Keep one director at 0 for everyone else.</li>
-  </ul>
-  <ul>
-    <li><b>Attack tokens.</b> An enemy must hold a token to peek and shoot. <code>MaxTokens</code> is 2, so at most two enemies fire at once and the rest hunker. Raise it for a harder fight. Functions: <code>RequestToken</code>, <code>ReleaseToken</code>.</li>
-    <li><b>Flanking.</b> One enemy at a time may flank. <code>RequestFlank</code>, <code>ReleaseFlank</code>.</li>
-    <li><b>Call-out.</b> An enemy that enters combat with a target spends <code>CallOutTime</code> (1.5 s) calling out: it barks <code>BarkCallOut</code> ("Over here!") and plays the call-out slots. Only when that finishes does the brain call <code>CompleteCallOut</code> on the director. Squad mates within <code>CallOutCombatRange</code> (25 m) of the caller get the target and join the fight; those further away but within <code>CallOutHearRange</code> (30 m) run to the caller's position to investigate. Anyone beyond that hears nothing. <b>If the caller dies during the 1.5 s, nobody is told.</b></li>
-    <li><b>Suspicion is barely shared.</b> When an unaware enemy becomes suspicious or starts investigating, <code>ShareSuspicion</code> makes the single nearest unaware squad mate within <code>ShareSuspicionRange</code> (10 m) turn and watch. It does not pass further along.</li>
-    <li><b>Caution.</b> <code>RaiseCaution</code> makes every member Cautious (see <a href="#awareness">Awareness and alert levels</a>).</li>
-    <li><b>Search points.</b> <code>ClaimSearchPoint(Location, Spacing)</code> answers whether a searching enemy may take a point. It refuses a point within <code>Spacing</code> of one claimed in the last 30 s.</li>
-    <li><b>Deaths.</b> <code>ReportDeath</code> frees a dead member's token and flank, and lists the body as unfound when the squad was not fighting. <code>RaiseAlarm</code> and <code>RunRadioCheck</code> are covered under <a href="#bodies">Bodies</a>.</li>
-  </ul>
-  <h3>Squad ranges</h3>
-  <p>Set these in <code>BP_SquadDirector</code> Class Defaults, or on one placed director to change a single squad.</p>
-  <div class="tw"><table>
-    <tr><th>Setting</th><th>Type</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>SquadRadius</code></td><td class="ty">Float</td><td>Enemies, spawners and distractions within this distance of the director belong to it. 0 takes everyone no other director reaches.</td><td class="n">0</td></tr>
-    <tr><td><code>CallOutCombatRange</code></td><td class="ty">Float</td><td>Squad mates this close to a call-out get the target and join the fight</td><td class="n">2500 cm</td></tr>
-    <tr><td><code>CallOutHearRange</code></td><td class="ty">Float</td><td>Squad mates this close to a call-out run to it and investigate</td><td class="n">3000 cm</td></tr>
-    <tr><td><code>ShareSuspicionRange</code></td><td class="ty">Float</td><td>How far a suspicious enemy can make its nearest squad mate turn and watch</td><td class="n">1000 cm</td></tr>
-  </table></div>
-</section>
-
-<section id="patrol">
-  <h2>Patrol paths</h2>
-  <p><code>BP_PatrolPath</code> is an actor with a spline named <code>Path</code>. Each spline point is a stop.</p>
-  <ol class="steps">
-    <li><b>Place it.</b> Drag <code>BP_PatrolPath</code> into the level.</li>
-    <li><b>Shape it.</b> Select the spline and move its points onto the nav mesh. Alt-drag a point to add another. Set point type to Linear for straight legs.</li>
-    <li><b>Loop or there-and-back.</b> Tick <i>Closed Loop</i> on the spline for a circuit. Left open, the enemy walks to the end and returns the way it came.</li>
-    <li><b>Set the wait.</b> <code>WaitTime</code> on the path is the pause at each point (1.5 s).</li>
-    <li><b>Assign it.</b> Select the enemy in the level and set <code>PatrolPath</code> to the path actor. Several enemies can share one path.</li>
-  </ol>
-  <p>Behaviour to know: the enemy starts from the point nearest to it, counts a point as reached within 130 cm, and skips a point it cannot reach after 25 seconds. Patrol speed is a walk. A point on top of a ledge or behind a wall works if a <a href="#links">traversal link</a> connects it. After a fight or an investigation ends, the enemy returns to its path.</p>
-  <div class="note">Give a path at least two points set well apart. With its default two points 100 cm apart, an enemy in the Patrol state looks like it is standing still.</div>
-</section>
-
-<section id="spawners">
-  <h2>Enemy spawners</h2>
-  <p>Place a <code>BP_EnemySpawner</code> (<code>CoverShooter/AI</code>) in the level and set it up in its Details panel. Each spawner produces one group of enemies when its condition is met. Spawned enemies join the squad director the same way placed enemies do.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>SpawnCondition</code></td><td class="ty"><code>EN_SpawnCondition</code></td><td>When the spawner starts (see the next table)</td></tr>
-    <tr><td><code>EnemyClass</code></td><td class="ty">Class (Soft Reference)</td><td>Enemy Blueprint to spawn (<code>BP_BaseEnemy</code>)</td></tr>
-    <tr><td><code>CharacterRow</code></td><td class="ty">Name</td><td>Row of <code>DT_Characters</code> given to each enemy. None uses the <code>Enemy</code> row.</td></tr>
-    <tr><td><code>SpawnCount</code></td><td class="ty">Integer</td><td>Total enemies the spawner produces (3)</td></tr>
-    <tr><td><code>WaveSize</code></td><td class="ty">Integer</td><td>Enemies per wave (1). They appear a quarter of a second apart.</td></tr>
-    <tr><td><code>WaveDelay</code></td><td class="ty">Float</td><td>Seconds between waves (2)</td></tr>
-    <tr><td><code>MaxAlive</code></td><td class="ty">Integer</td><td>The next wave waits while this many of the spawner's enemies are alive (3)</td></tr>
-    <tr><td><code>SpawnPoints</code></td><td class="ty">Array of Actor</td><td>Where enemies appear, used in turn. Any actor works; a Target Point is enough. Empty uses the spawner's own location.</td></tr>
-    <tr><td><code>SpawnZOffset</code></td><td class="ty">Float</td><td>Height above the point at which the enemy is placed (100 cm)</td></tr>
-    <tr><td><code>PatrolPath</code></td><td class="ty"><code>BP_PatrolPath</code></td><td>Patrol path given to each enemy</td></tr>
-    <tr><td><code>IsAlertedOnSpawn</code></td><td class="ty">Boolean</td><td>Enemies start in combat with whoever set the spawner off, or with the squad's current target</td></tr>
-    <tr><td><code>CanSpawnInSight</code></td><td class="ty">Boolean</td><td>Off: a point the player's camera can see is skipped until it is out of view</td></tr>
-    <tr><td><code>IsRepeating</code></td><td class="ty">Boolean</td><td>When every enemy is dead the spawner resets and waits for its condition again</td></tr>
-  </table></div>
-  <h3>Spawn conditions</h3>
-  <div class="tw"><table>
-    <tr><th><code>SpawnCondition</code></th><th>Starts when</th><th>Its settings</th></tr>
-    <tr><td><code>LevelStart</code></td><td>The level begins</td><td><code>StartDelay</code> (seconds)</td></tr>
-    <tr><td><code>TriggerVolume</code></td><td>A character of <code>TriggerTeam</code> walks into the spawner's box</td><td><code>TriggerExtent</code> (half size of the box), <code>TriggerTeam</code> (<code>Player</code>)</td></tr>
-    <tr><td><code>AlertLevel</code></td><td>Any enemy in the squad reaches <code>RequiredAlert</code></td><td><code>RequiredAlert</code> (<code>Combat</code>)</td></tr>
-    <tr><td><code>SpawnerCleared</code></td><td>Every enemy of another spawner is dead</td><td><code>SourceSpawner</code></td></tr>
-    <tr><td><code>Timer</code></td><td><code>Interval</code> seconds after the level begins; waves are then <code>Interval</code> apart</td><td><code>Interval</code> (5)</td></tr>
-    <tr><td><code>Manual</code></td><td>Another Blueprint calls <code>StartSpawning</code> on it</td><td>none</td></tr>
-  </table></div>
-  <p><code>StartSpawning</code> works with any condition, so a cutscene or objective can set a spawner off early. <code>BP_SpawnerSwitch</code> is a ready-made caller: a box that calls <code>StartSpawning</code> on its <code>TargetSpawner</code> when a character of its <code>TriggerTeam</code> walks in.</p>
-  <div class="tw"><table>
-    <tr><th>Read from a spawner</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>IsSpawning</code></td><td class="ty">Boolean</td><td>Started and not yet cleared</td></tr>
-    <tr><td><code>IsCleared</code></td><td class="ty">Boolean</td><td>All its enemies were spawned and are dead</td></tr>
-    <tr><td><code>OnWaveSpawned(Count)</code></td><td class="ty">Event dispatcher</td><td>A wave has finished appearing</td></tr>
-    <tr><td><code>OnCleared</code></td><td class="ty">Event dispatcher</td><td>The last enemy died</td></tr>
-  </table></div>
-</section>
-
-<section id="links">
-  <h2>Vault and climb links</h2>
-  <p>Enemies cross obstacles through <code>BP_TraversalLink</code>, a nav link that hands the enemy to the same traversal system the player uses (<code>AC_TraversalLogic</code>), so they play the real vault and climb animations.</p>
-  <ol class="steps">
-    <li><b>Place</b> a <code>BP_TraversalLink</code> at the obstacle.</li>
-    <li><b>Set the two ends</b> of the <i>Smart Link</i>: one on each side of a wall, or one at the foot and one on top of a ledge. Both ends must be on the nav mesh. Direction: both ways.</li>
-    <li><b>Check two boxes.</b> <i>Smart Link Is Relevant</i> on. <i>Point Links</i> empty (a simple link would let the enemy walk through without the animation).</li>
-    <li><b>Rebuild navigation</b> and save the level.</li>
-  </ol>
-  <div class="tw"><table>
-    <tr><th>Limit</th><th>Value</th></tr>
-    <tr><td>Vault: obstacle depth</td><td class="n">up to 59 cm</td></tr>
-    <tr><td>Vault: obstacle height</td><td class="n">up to 125 cm</td></tr>
-  </table></div>
-</section>
-
-<section id="cover">
-  <h2>Cover slots and EQS</h2>
-  <p><code>BP_Cover</code> is a cover piece: a block that makes its own cover slots. Place one, scale it to the size of the wall, and it adds a <code>BP_CoverSlot</code> every <code>SlotSpacing</code> along each face that is at least <code>MinFaceLength</code> long. The slots at the two ends of a face can peek around that end; a face with a single slot peeks both ways. Slots follow the piece when it is moved, scaled or duplicated.</p>
-  <div class="tw"><table>
-    <tr><th>Setting on <code>BP_Cover</code></th><th>Type</th><th>Meaning</th><th>Default</th></tr>
-    <tr><td><code>SlotSpacing</code></td><td class="ty">Float</td><td>Distance between slots along a face</td><td class="n">100&nbsp;cm</td></tr>
-    <tr><td><code>MinFaceLength</code></td><td class="ty">Float</td><td>Faces shorter than this get no slots, so the thin ends of a wall stay empty</td><td class="n">100&nbsp;cm</td></tr>
-    <tr><td><code>LowMaxHeight</code></td><td class="ty">Float</td><td>A piece this tall or shorter is low cover; taller is high cover</td><td class="n">150&nbsp;cm</td></tr>
-    <tr><td><code>SlotDistanceLow</code>, <code>SlotDistanceHigh</code></td><td class="ty">Float</td><td>How far from the face the slots sit at low and high cover</td><td class="n">55&nbsp;cm, 50&nbsp;cm</td></tr>
-    <tr><td><code>CanBeTraversed</code></td><td class="ty">Boolean</td><td>Whether the piece can be vaulted or climbed. Turn it off for high cover that should block the way.</td><td class="n">on</td></tr>
-  </table></div>
-  <p>The size comes from the actor's scale: a scale of 0.5 &times; 4 &times; 1.25 is a wall 50&nbsp;cm thick, 4&nbsp;m long and 1.25&nbsp;m tall, with four slots on each long face. A 1.2 &times; 1.2 &times; 2.5 pillar gets one slot on each of its four faces.</p>
-  <p><code>BP_CoverSlot</code> marks one place to take cover. To put a slot somewhere a cover piece does not, place a <code>BP_CoverSlot</code> by hand. Its forward arrow points at the wall; place it about 50 cm from the wall. A character in the slot stands at <code>GetStandLocation</code>, which is the slot moved <code>StandOffset</code> toward the wall and, at a slot that peeks, <code>EdgeInsetLow</code> or <code>EdgeInsetHigh</code> away from the peek edge. Both the player's <code>AC_Cover</code> and the enemies use the same slots.</p>
-  <div class="tw"><table>
-    <tr><th>Slot setting</th><th>Meaning</th></tr>
-    <tr><td><code>IsLow</code></td><td>Low cover: the user crouches and can shoot over it. Low cover is 125 cm tall so it can still be vaulted.</td></tr>
-    <tr><td><code>CanPeekLeft</code>, <code>CanPeekRight</code></td><td>Which edges allow leaning out</td></tr>
-    <tr><td><code>StandOffset</code></td><td>Distance from the slot toward the wall where the character stands (18 cm)</td></tr>
-    <tr><td><code>EdgeInsetLow</code>, <code>EdgeInsetHigh</code></td><td>Distance the stand location moves away from the peek edge at low cover (18 cm) and high cover (8 cm). Raise it if a weapon shows past the edge.</td></tr>
-    <tr><td><code>ClaimedBy</code></td><td>Set at runtime. A claimed slot is skipped by everyone else.</td></tr>
-  </table></div>
-  <h3>Cover poses</h3>
-  <p>A character settled in a slot shows a cover pose from <code>BP_BaseCombatCharacter</code>: sitting with its back to low cover, standing against high cover. The pose shows while the character is still and not aiming, and clears when it moves or leaves. The player's <code>AC_Cover</code> and the enemy's <code>AC_EnemyBrain</code> both ask for it with the <code>SetCoverPose</code> message, and both turn the character to the slot's direction while it shows. Before the pose they send <code>SetCoverAnchor</code> with the slot's stand location and direction; the character slides onto that spot, plays its enter animation, and leans back against the wall. Leaving cover while standing still plays the exit animation. Firing without aiming switches to the blind-fire pose for <code>CoverBlindHoldTime</code>.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Shows when</th></tr>
-    <tr><td><code>CoverIdleLowRightAnim</code>, <code>CoverIdleLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at low cover. Left is used at a slot that only peeks left.</td></tr>
-    <tr><td><code>CoverIdleHighRightAnim</code>, <code>CoverIdleHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Settled at high cover</td></tr>
-    <tr><td><code>CoverBlindLowRightAnim</code>, <code>CoverBlindLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from low cover without aiming</td></tr>
-    <tr><td><code>CoverBlindHighRightAnim</code>, <code>CoverBlindHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Firing from high cover without aiming. An empty slot keeps the idle.</td></tr>
-    <tr><td><code>CoverBlindHoldTime</code></td><td class="ty">Float</td><td>Seconds the blind-fire pose stays after a shot (1.2)</td></tr>
-    <tr><td><code>CoverEnterLowRightAnim</code>, <code>CoverEnterLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Arriving at low cover. An empty slot blends straight to the idle.</td></tr>
-    <tr><td><code>CoverEnterHighRightAnim</code>, <code>CoverEnterHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Arriving at high cover</td></tr>
-    <tr><td><code>CoverExitLowRightAnim</code>, <code>CoverExitLowLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving low cover while standing still</td></tr>
-    <tr><td><code>CoverExitHighRightAnim</code>, <code>CoverExitHighLeftAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Leaving high cover while standing still</td></tr>
-    <tr><td><code>CoverTransitionPlayRate</code></td><td class="ty">Float</td><td>Speed of the enter and exit animations (1.3)</td></tr>
-    <tr><td><code>CoverExitStepBack</code></td><td class="ty">Float</td><td>Distance the character steps back from the wall during the exit animation (55 cm), so its weapon clears the wall</td></tr>
-    <tr><td><code>CoverSnapRange</code></td><td class="ty">Float</td><td>The character slides onto the stand location when it is within this distance (60 cm)</td></tr>
-    <tr><td><code>CoverSnapTime</code></td><td class="ty">Float</td><td>Seconds the slide takes (0.3)</td></tr>
-    <tr><td><code>CoverWallLean</code></td><td class="ty">Float</td><td>How far the look shifts toward the wall while in the pose, so its back touches. 12 cm on the player, 3 cm on enemies.</td></tr>
-    <tr><td><code>CoverWallLeanSpeed</code></td><td class="ty">Float</td><td>Speed of that shift in cm per second (40)</td></tr>
-    <tr><td><code>CoverIdleClothScale</code></td><td class="ty">Float</td><td>How much cloth on the look may move while in the pose, as a share of normal (0.1). Keeps a coat out of the wall.</td></tr>
-    <tr><td><code>CoverSlot</code></td><td class="ty">Name</td><td>Animation slot the poses play in (<code>CoverBody</code>)</td></tr>
-  </table></div>
-  <p>Set the animations in Class Defaults of <code>BP_Player</code> (<code>_Manny</code> animations) and <code>BP_BaseEnemy</code> (<code>_Twin</code> animations). Cover animations assume the character faces the wall. An enter animation starts standing at the character's centre and ends in the idle; an exit animation is the reverse. At high cover the player peeks from the right edge when the slot allows it, otherwise the left.</p>
-  <h3>Walking along cover</h3>
-  <p>While the player is in a cover pose, moving left or right walks along the wall. The character keeps its back to the wall, stays on the wall line and passes from slot to slot, so a wall needs a slot about every 100 cm. It stops at the stand location of the last slot, and settles wherever the player lets go. Moving away from the wall leaves cover as usual. A slot with a peek edge has no walk room on that side; a slot without one has <code>WallWalkReach</code> on each side. Enemies skip high slots that have no peek edge, since they cannot shoot from them.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>WallWalkSpeed</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Speed along the wall in cm per second (110)</td></tr>
-    <tr><td><code>WallWalkReach</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>How far to each side of a slot the character can walk and settle (60 cm)</td></tr>
-    <tr><td><code>WallWalkMaxGap</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>The walk only starts within this distance of the wall line (35 cm)</td></tr>
-    <tr><td><code>PeekQueueTime</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Seconds an aim pressed before the character has settled into cover waits for the pose, then peeks (1.5)</td></tr>
-    <tr><td><code>EnterMinDot</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>How squarely the camera must face a wall to take cover on it. 1 is looking straight at the wall, 0 is looking along it; walls behind the camera are never picked.</td></tr>
-    <tr><td><code>SlotSideTolerance</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>A slot is only offered from its own side of the wall. This is how far past the slot, toward the wall, the character may stand and still count as on its side (80 cm).</td></tr>
-    <tr><td><code>CoverWalkLowRightAnim</code>, <code>CoverWalkLowLeftAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Walk loops at low cover. In-place loops facing the wall.</td></tr>
-    <tr><td><code>CoverWalkHighRightAnim</code>, <code>CoverWalkHighLeftAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Walk loops at high cover</td></tr>
-    <tr><td><code>CoverWalkClipSpeed</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Float</td><td>Ground speed the walk loops were made for (80). The loop plays faster or slower to match <code>WallWalkSpeed</code>; change this if the feet slide.</td></tr>
-  </table></div>
-  <h3>Dashing between covers</h3>
-  <p>While in cover, hold a move direction toward another cover and press the cover button. The character sprints to the nearest free slot in that direction and settles into it. With no direction held, or no slot that qualifies, the button leaves cover.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>DashRange</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Furthest slot a dash can reach (800 cm)</td></tr>
-    <tr><td><code>DashMinDistance</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Slots nearer than this are ignored, so neighbours on the same wall are walked to instead (250 cm)</td></tr>
-    <tr><td><code>DashMinDot</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>How closely the slot must line up with the held direction. 1 is dead ahead, 0.5 allows 60° to either side.</td></tr>
-    <tr><td><code>DashArriveDistance</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Distance from the slot at which the sprint ends and the character slows to settle (280 cm)</td></tr>
-    <tr><td><code>DashArriveSpeed</code></td><td><code>AC_Cover</code></td><td class="ty">Float</td><td>Speed the character is slowed to when the sprint ends (300 cm per second)</td></tr>
-  </table></div>
-  <p>A slot qualifies when it is unclaimed and a straight line from the character to its stand location is clear.</p>
-
-  <h3>Peeking</h3>
-  <p>Aiming from a cover pose plays a peek: the character steps out of cover, aims and fires as normal, and steps back in when it stops aiming. Low cover stands up over the top. High cover steps around the right edge, or the left edge at a slot that only peeks left. The player's <code>AC_Cover</code> and the enemy task <code>STT_PeekAndFire</code> both ask for it with the <code>SetCoverPeek</code> message. The step itself is on <code>BP_BaseCombatCharacter</code>, which moves the character by the offset while the animation plays.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>CoverPeekLowRightStartAnim</code>, <code>CoverPeekLowRightEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Stand up out of low cover, and drop back</td></tr>
-    <tr><td><code>CoverPeekLowLeftStartAnim</code>, <code>CoverPeekLowLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>The same at a low slot that only peeks left</td></tr>
-    <tr><td><code>CoverPeekHighRightStartAnim</code>, <code>CoverPeekHighRightEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the right edge of high cover, and back</td></tr>
-    <tr><td><code>CoverPeekHighLeftStartAnim</code>, <code>CoverPeekHighLeftEndAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Step around the left edge of high cover, and back</td></tr>
-    <tr><td><code>CoverPeekLowOffset</code></td><td class="ty">Vector</td><td>How far the character moves out of low cover, measured from the stand location. X is toward the wall, Y is to its right. Y flips at a left slot.</td></tr>
-    <tr><td><code>CoverPeekHighRightOffset</code>, <code>CoverPeekHighLeftOffset</code></td><td class="ty">Vector</td><td>How far the character moves around each edge of high cover</td></tr>
-    <tr><td><code>CoverPeekPlayRate</code></td><td class="ty">Float</td><td>Speed of the step out and back (1.0)</td></tr>
-    <tr><td><code>CoverPeekClothScale</code></td><td class="ty">Float</td><td>How much cloth on the look may move during a peek, as a share of normal (0.1). Use 1.0 for full movement.</td></tr>
-    <tr><td><code>CoverArmsAnim</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Pistol hold laid over the arms during high-cover idles and every peek step</td></tr>
-    <tr><td><code>CoverArmsSlot</code></td><td class="ty">Name</td><td>Animation slot the pistol hold plays in (<code>CoverArms</code>)</td></tr>
-  </table></div>
-  <ul>
-    <li><b>Change how far a peek steps.</b> Edit the offsets in Class Defaults of <code>BP_Player</code> or <code>BP_BaseEnemy</code>. Keep an offset close to the distance the animation's feet travel, or the feet slide.</li>
-    <li><b>Interrupting a peek.</b> Releasing aim part-way out, or aiming again part-way back, turns the character around from where it is. Nothing needs setting up for this.</li>
-    <li><b>Swap a peek animation.</b> A Start animation begins in the cover idle and ends standing at the character's centre. An End animation is the reverse. Movement has to be on the pelvis.</li>
-    <li><b>Make another weapon type hold correctly in cover.</b> Set <code>CoverArmsAnim</code> to that weapon's idle hold.</li>
-  </ul>
-  <p>Enemies choose slots with environment queries. All use the generator <code>EQG_CoverSlots</code> (every unclaimed slot in range) and the context <code>EQC_Target</code> (the current target).</p>
-  <div class="tw"><table>
-    <tr><th>Query</th><th>Picks</th></tr>
-    <tr><td><code>EQS_FindCover</code></td><td>A slot that blocks the target's line of fire, near the enemy</td></tr>
-    <tr><td><code>EQS_AdvanceCover</code></td><td>A valid slot closer to the target</td></tr>
-    <tr><td><code>EQS_FlankCover</code></td><td>A slot to the side of the target</td></tr>
-    <tr><td><code>EQS_RetreatCover</code></td><td>A slot further from the target</td></tr>
-    <tr><td><code>EQS_OpenFirePosition</code></td><td>A standing spot with line of sight when no cover is available</td></tr>
-    <tr><td><code>EQS_SearchPoints</code></td><td>Points around the last known location</td></tr>
-    <tr><td><code>EQS_InvestigatePoints</code></td><td>Reachable points on a 4.5 m circle around the enemy, used to look around after reaching a noise</td></tr>
-  </table></div>
-  <p>To change what "good cover" means, edit the tests and scoring inside the query. No Blueprint changes are needed.</p>
-</section>
-
-<section id="stealth">
-  <h2>Stealth</h2>
-  <p>Enemies start unaware. What they see fills an awareness meter, what they hear sends them to look, and what they find changes how the whole squad behaves. The player's tools are staying out of sight, takedowns, thrown distractions and a suppressed weapon.</p>
-  <div class="flow"><span>Unaware</span><i>→</i><span>Suspicious</span><i>→</i><span>Investigating</span><i>→</i><span>Combat</span><i>→</i><span>Searching</span><i>→</i><span>Cautious</span></div>
-  <div class="tw"><table>
-    <tr><th>Part</th><th>What it covers</th><th>Lives in</th></tr>
-    <tr><td><a href="#awareness">Awareness and alert levels</a></td><td>The awareness meter, sight cone, alert levels, shadow volumes and the Cautious level</td><td><code>AC_EnemyBrain</code>, <code>DT_Stealth</code>, <code>BP_ShadowVolume</code></td></tr>
-    <tr><td><a href="#noise">Noise and hearing</a></td><td>Footsteps, landings, gunshots and how far each is heard</td><td><code>BP_BaseCombatCharacter</code>, <code>DT_Characters</code>, <code>DT_Weapons</code></td></tr>
-    <tr><td><a href="#takedown">Takedown</a></td><td>Silent kill from behind</td><td><code>AC_Stealth</code></td></tr>
-    <tr><td><a href="#distraction">Distraction throw</a></td><td>Thrown object that draws one enemy away</td><td><code>AC_Stealth</code>, <code>BP_Distraction</code>, <code>BP_ThrowArc</code></td></tr>
-    <tr><td><a href="#bodies">Bodies and CheckOnAlly</a></td><td>Enemies finding dead squad mates and raising the alarm</td><td><code>BP_SquadDirector</code>, <code>AC_EnemyBrain</code></td></tr>
-    <tr><td><a href="#feedback">Stealth feedback on the HUD</a></td><td>Awareness markers and threat arrow</td><td><code>WBP_Game</code>, <code>WBP_AwarenessMarker</code></td></tr>
-  </table></div>
-  <p>All stealth tuning is in <code>DT_Stealth</code>, row <code>Default</code>. Enemy states used by stealth (Suspicious, Investigate, InvestigateBody, CheckOnAlly, Search, ReturnToPost) are listed under <a href="#states">States</a>.</p>
-</section>
-
-<section id="awareness">
-  <h2>Awareness and alert levels</h2>
-  <p>Each enemy keeps an awareness value from 0 to 100 for what it can see. It rises while a hostile is in view and decays when the view is lost. <code>AlertLevel</code> (<code>EN_AlertLevel</code>) on the brain is derived from it.</p>
-  <div class="meter"><div class="m1">Unaware</div><div class="m2">Suspicious</div><div class="m3">Investigate → Combat at 100</div></div>
-  <div class="ticks"><span style="width:25%">0</span><span style="width:35%">25</span><span style="width:38%">60</span><span>100</span></div>
-  <p>Fill rate per second = <code>BaseRate</code> × distance factor × cone factor × the target's visibility.</p>
-  <div class="tw"><table>
-    <tr><th><code>DT_Stealth</code> columns</th><th>Type</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>BaseRate</code></td><td class="ty">Float</td><td>Awareness gained per second before factors</td><td class="n">72</td></tr>
-    <tr><td><code>DecayDelay</code>, <code>DecayRate</code></td><td class="ty">Float</td><td>Seconds out of view before decay starts; points lost per second</td><td class="n">1 s, 12</td></tr>
-    <tr><td><code>SightRadius</code>, <code>SightHalfAngle</code></td><td class="ty">Float</td><td>How far and how wide an enemy sees, for filling the awareness meter</td><td class="n">1500 cm, 70°</td></tr>
-    <tr><td><code>InnerConeHalfAngle</code>, <code>OuterConeFactor</code></td><td class="ty">Float</td><td>Inside the inner cone counts fully; outside it is scaled down</td><td class="n">30°, ×0.5</td></tr>
-    <tr><td><code>NearDistance</code>/<code>NearFactor</code>, <code>MidDistance</code>/<code>MidFactor</code>, <code>FarFactor</code></td><td class="ty">Float</td><td>Distance bands</td><td class="n">&lt;500 ×2, &lt;1500 ×1, beyond ×0.35</td></tr>
-    <tr><td><code>InstantDistance</code></td><td class="ty">Float</td><td>Closer than this is detected at once</td><td class="n">150 cm</td></tr>
-    <tr><td><code>SuspiciousAt</code>, <code>InvestigateAt</code></td><td class="ty">Float</td><td>Alert level thresholds</td><td class="n">25, 60</td></tr>
-    <tr><td><code>StandingFactor</code>, <code>CrouchFactor</code></td><td class="ty">Float</td><td>Target's stance</td><td class="n">×1, ×0.55</td></tr>
-    <tr><td><code>StillFactor</code>, <code>WalkFactor</code>, <code>RunFactor</code>, <code>SprintFactor</code></td><td class="ty">Float</td><td>Target's movement (bands set by <code>WalkSpeedMax</code> 250 and <code>RunSpeedMax</code> 550)</td><td class="n">×0.7, ×1, ×1.4, ×1.8</td></tr>
-    <tr><td><code>ShadowFactor</code></td><td class="ty">Float</td><td>Target inside a <code>BP_ShadowVolume</code> (see <a href="#shadow">Shadow volumes</a>)</td><td class="n">×0.4</td></tr>
-  </table></div>
-  <p>The sight sense that feeds the meter is on the AI Perception component of <code>BP_BaseEnemyController</code>, under Senses Config → AI Sight config: Sight Radius 1500 cm, Lose Sight Radius 2500 cm (a target already seen is kept out to this distance), Peripheral Vision Half Angle 70°. Keep Sight Radius and the half angle the same as <code>SightRadius</code> and <code>SightHalfAngle</code> in <code>DT_Stealth</code>.</p>
-  <p>Gunshots report a noise event, which sets <code>HasHeardNoise</code> and sends unaware enemies running to Investigate. Being shot puts an enemy straight into combat against the attacker. To watch the meter in play, turn on <code>IsAwarenessDebugShown</code> in <code>BP_SquadDirector</code> Class Defaults.</p>
-  <h3>What the player sees at each level</h3>
-  <div class="tw"><table>
-    <tr><th>Level</th><th>Weapon</th><th>Bark (text above the head)</th></tr>
-    <tr><td>Unaware</td><td>Lowered</td><td>"Must have been nothing." when standing down</td></tr>
-    <tr><td>Suspicious</td><td>Half raised (<code>ReadyAnim</code> on the weapon row)</td><td>"What was that?"</td></tr>
-    <tr><td>Investigating</td><td>Raised (<code>AimAnim</code>)</td><td>"I'll check it out."</td></tr>
-    <tr><td>Combat</td><td>Raised when firing</td><td>"Contact!"</td></tr>
-    <tr><td>Cautious</td><td>Raised</td><td>none</td></tr>
-  </table></div>
-  <p>The four lines, how long they show (<code>BarkDuration</code>, 2.5 s) and how long a suspicious enemy waits at zero awareness before relaxing (<code>UnawareDelay</code>, 2 s) are columns in <code>DT_Stealth</code>. Barks are text only (<code>BP_Bark</code>). A weapon row with no <code>ReadyAnim</code> simply skips the half-raised pose. Characters receive posture and barks through two <code>BPI_Combatant</code> messages, <code>SetReady(Level)</code> and <code>Bark(Line, Duration)</code>.</p>
-  <h3 id="shadow">Shadow volumes</h3>
-  <p>A character standing inside a <code>BP_ShadowVolume</code> is harder to see: its visibility is multiplied by <code>ShadowFactor</code> (×0.4), so awareness of it rises more slowly. The factor stacks with stance and movement. It applies to any character, on any team.</p>
-  <ol class="steps">
-    <li><b>Place it.</b> Drag <code>BP_ShadowVolume</code> from <code>CoverShooter/Stealth</code> into the level over a dark area.</li>
-    <li><b>Size it.</b> Scale the actor, or change <code>Box Extent</code> on its <code>Box</code> component. The default box is 6 m by 6 m and 3 m tall, sitting on the actor's origin.</li>
-    <li><b>Light the area to match.</b> The volume changes detection only; it does not darken anything.</li>
-  </ol>
-  <p>The box only overlaps pawns, so it does not block movement, shots or sight. Overlapping volumes count as one shadow. To use a different strength, change <code>ShadowFactor</code> in <code>DT_Stealth</code>. <code>IsInShadow</code> on the character is public.</p>
-  <h3>Cautious</h3>
-  <p>An enemy that reaches Investigating, Combat or Searching makes its whole squad Cautious: the brain calls <code>RaiseCaution</code> on the director, which calls <code>BecomeCautious</code> on every member. Investigating a thrown distraction is the exception: the enemy walks over, looks around and returns without anyone becoming Cautious. A Cautious enemy goes back to its post or patrol, but with its weapon raised, a faster awareness rise and a wider view. <code>IsCautious</code> stays on until the level reloads, so a checkpoint restart clears it. While calm, <code>AlertLevel</code> reads Cautious instead of Unaware.</p>
-  <div class="tw"><table>
-    <tr><th><code>DT_Stealth</code> column</th><th>Type</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>CautiousRateFactor</code></td><td class="ty">Float</td><td>Multiplies <code>BaseRate</code> for a Cautious enemy</td><td class="n">×1.5</td></tr>
-    <tr><td><code>CautiousSightHalfAngle</code></td><td class="ty">Float</td><td>Replaces <code>SightHalfAngle</code> for a Cautious enemy</td><td class="n">85°</td></tr>
-    <tr><td><code>SearchTime</code></td><td class="ty">Float</td><td>How long an enemy searches after losing its target</td><td class="n">25 s</td></tr>
-    <tr><td><code>SearchSlotRadius</code></td><td class="ty">Float</td><td>Cover slots this close to the last known location are searched</td><td class="n">1200 cm</td></tr>
-    <tr><td><code>SearchPointSpacing</code></td><td class="ty">Float</td><td>Two enemies never search points closer together than this</td><td class="n">300 cm</td></tr>
-  </table></div>
-  <p>The sight sense on <code>BP_BaseEnemyController</code> is 90° to each side. Keep <code>SightHalfAngle</code> and <code>CautiousSightHalfAngle</code> at or below that, or widen the sense too.</p>
-</section>
-
-<section id="noise">
-  <h2>Noise and hearing</h2>
-  <p>Every character can make noise; the mechanism is on <code>BP_BaseCombatCharacter</code>. <code>EmitNoise(Range, Tag, Sound)</code> reports a noise event that AI hearing picks up within <code>Range</code>, and plays the sound and the ring effect if their slots are filled. <code>UpdateMovementNoise</code> calls it while the character moves on the ground.</p>
-  <div class="tw"><table>
-    <tr><th>Source</th><th>Tag</th><th>Heard within</th><th>An unaware enemy</th></tr>
-    <tr><td>Still, walking (up to 250 cm/s), crouched</td><td>—</td><td>Silent</td><td>Nothing</td></tr>
-    <tr><td>Running (up to 550 cm/s)</td><td><code>Footstep</code></td><td class="n">4 m</td><td>Suspicious: turns to the sound, relaxes after about 5 s</td></tr>
-    <tr><td>Sprinting, landing from a jump or drop, starting a slide</td><td><code>LoudStep</code></td><td class="n">8 m, 2 m, 3 m</td><td>Suspicious, then 1.2 s later walks over and looks around</td></tr>
-    <tr><td>Gunshot</td><td><code>Gunshot</code></td><td>The weapon row's <code>NoiseRange</code> (10 m; 4 m suppressed)</td><td>Runs to investigate</td></tr>
-    <tr><td>Thrown distraction</td><td>—</td><td class="n">8 m</td><td>Only the nearest free enemy walks over and looks around (see <a href="#distraction">Distraction throw</a>)</td></tr>
-  </table></div>
-  <p>Ranges are the four noise columns in <code>DT_Characters</code>. Timing is in <code>DT_Stealth</code>:</p>
-  <div class="tw"><table>
-    <tr><th><code>DT_Stealth</code> columns</th><th>Type</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>FootstepInterval</code></td><td class="ty">Float</td><td>Seconds between footstep noises while moving</td><td class="n">0.4</td></tr>
-    <tr><td><code>NoiseSuspiciousTime</code></td><td class="ty">Float</td><td>How long a heard step keeps an enemy suspicious</td><td class="n">3 s</td></tr>
-    <tr><td><code>NoiseInvestigateDelay</code></td><td class="ty">Float</td><td>Pause between hearing a loud step and walking over</td><td class="n">1.2 s</td></tr>
-    <tr><td><code>LookAroundPoints</code>, <code>LookAroundTime</code></td><td class="ty">Integer, Float</td><td>Directions checked at the spot, seconds on each</td><td class="n">3, 1.5 s</td></tr>
-    <tr><td><code>InvestigateMaxTime</code></td><td class="ty">Float</td><td>Gives up an investigation after this long, for example when the spot cannot be reached</td><td class="n">20 s</td></tr>
-  </table></div>
-  <p>On the enemy side, <code>BP_BaseEnemyController</code> passes the noise's tag to the brain's <code>OnPerception</code>. <code>Footstep</code> and <code>LoudStep</code> go to <code>HearQuietNoise</code>; any other tag is treated as urgent (<code>IsNoiseUrgent</code>). To add a new kind of noise, call <code>EmitNoise</code> with your own range and one of those two tags, or a new tag if it should make enemies run.</p>
-  <h3>Sound and effect slots</h3>
-  <p>The play code is wired; change the asset in the slot and it plays. An empty slot plays nothing.</p>
-  <div class="tw"><table>
-    <tr><th>Slot</th><th>On</th><th>Plays when</th><th>Default</th></tr>
-    <tr><td><code>FootstepSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A footstep noise is emitted</td><td><code>SC_footstep_default</code>; <code>SC_npc_footstep_default</code> on <code>BP_BaseEnemy</code></td></tr>
-    <tr><td><code>LandingSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A landing noise is emitted</td><td><code>SC_melee_land_light</code></td></tr>
-    <tr><td><code>SlideSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>A slide starts</td><td><code>SC_bodymoves_slide_start</code></td></tr>
-    <tr><td><code>NoiseRingFX</code> (Niagara)</td><td><code>BP_BaseCombatCharacter</code></td><td>Any movement noise, at the character's feet</td><td>empty</td></tr>
-    <tr><td><code>CallOutMontage</code>, <code>CallOutSound</code></td><td><code>BP_BaseCombatCharacter</code></td><td>An enemy starts a call-out</td><td>empty</td></tr>
-    <tr><td><code>TakedownSound</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>SC_melee_crack_bone</code></td></tr>
-    <tr><td><code>TakedownAnim</code></td><td><code>AC_Stealth</code></td><td>The player performs a takedown</td><td><code>AS_StealthKillBackChokeKiller_01_Manny</code></td></tr>
-    <tr><td><code>TakedownVictimAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down, on its look</td><td><code>AS_StealthKillBackChokeVictim_01_Twin</code> on enemies, <code>_Manny</code> on the player</td></tr>
-    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td>The character is taken down, on its body; the body goes limp when it ends</td><td><code>AM_TakedownVictim_BackChoke</code></td></tr>
-    <tr><td><code>ThrowSound</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>SC_grenade_throw</code></td></tr>
-    <tr><td><code>ThrowAnim</code></td><td><code>AC_Stealth</code></td><td>The player throws a distraction</td><td><code>AS_GrenadeThrowRHandFull_Manny</code></td></tr>
-    <tr><td><code>ImpactSound</code></td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td><code>SC_grenade_bounce</code></td></tr>
-    <tr><td><code>ImpactFX</code> (Niagara)</td><td><code>BP_Distraction</code></td><td>A distraction lands</td><td>empty</td></tr>
-    <tr><td><code>MuzzleFX</code></td><td><code>BP_BaseWeapon</code></td><td>A shot is fired, at the muzzle</td><td>Set per weapon class: <code>P_Revolver_MuzzleFlash</code>, <code>P_Pistol_MF</code>, <code>P_Launcher_MF</code>; empty on the suppressed pistol and baton</td></tr>
-  </table></div>
-  <p><code>TakedownAnim</code>, <code>TakedownVictimAnim</code>, <code>TakedownSound</code>, <code>ThrowAnim</code>, <code>ThrowSound</code>, <code>TakedownVictimMontage</code>, the cover pose animations, <code>MuzzleFX</code>, <code>FootstepSound</code>, <code>LandingSound</code>, <code>SlideSound</code> and <code>ImpactSound</code> are soft references: the asset is loaded the first time it plays.</p>
-  <p>Per-weapon sounds and effects are columns in <code>DT_Weapons</code>: <code>FireSound</code> and <code>ImpactFX</code>. Sound cues are in <code>ThirdPersonKit/Audio</code> and particle effects in <code>ThirdPersonKit/Particles</code>.</p>
-
-  <h3 id="kit-anims">Animations from the kit</h3>
-  <p>Kit animations are made for the UE5 mannequin and are converted before use. Converted animations are in <code>CoverShooter/Animations/Kit</code>.</p>
-  <div class="tw"><table>
-    <tr><th>Animation plays on</th><th>Skeleton it needs</th><th>Convert with</th></tr>
-    <tr><td>The character's body: <code>TakedownVictimMontage</code>, <code>CallOutMontage</code>, and <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code> of enemy weapons</td><td><code>SK_UEFN_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code></td></tr>
-    <tr><td>The enemy's look: <code>ReloadAnim</code> of enemy weapons, <code>TakedownVictimAnim</code>, cover pose animations</td><td>TwinBlast skeleton</td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_TwinBlast</code></td></tr>
-    <tr><td>The player's look: <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code>, <code>ReloadAnim</code> of the player's weapons, <code>ThrowAnim</code>, <code>TakedownAnim</code>, cover pose animations</td><td><code>SK_Mannequin</code></td><td><code>RTG_Kit_to_UEFN</code>, then <code>RTG_UEFN_to_UE5_Mannequin</code></td></tr>
-  </table></div>
-  <ol>
-    <li>Copy the animation sequence (<code>AS_</code>) into <code>ThirdPersonKit/UE5_Mannequin/Animations</code>.</li>
-    <li>Right-click it, choose <b>Retarget Animations</b>, pick <code>RTG_Kit_to_UEFN</code> and export to <code>CoverShooter/Animations/Kit</code>.</li>
-    <li>For a player weapon animation, retarget the result again with the retargeter of the player's look: <code>RTG_UEFN_to_UE5_Mannequin</code> for <code>BP_Manny</code>, <code>RTG_UEFN_to_Revenant</code> for <code>BP_Revenant</code>.</li>
-    <li>For a montage slot, right-click the converted sequence and choose <b>Create AnimMontage</b>, then assign it. Weapon animation columns take the sequence itself.</li>
-    <li>Set <code>TakedownTime</code> in <code>DT_Stealth</code> to the takedown animation's length.</li>
-    <li>A takedown is a pair: the attacker's animation goes in <code>TakedownAnim</code>, the victim's in <code>TakedownVictimAnim</code> (look) and <code>TakedownVictimMontage</code> (body). See <a href="#takedown">Takedown</a> for lining the pair up.</li>
-    <li>Animations played in the <code>FullBody</code> and <code>CoverBody</code> slots ignore root bone movement. Any travel has to be on the pelvis, or be done by moving the character.</li>
-  </ol>
-  <h3>Animation layers</h3>
-  <p>A character's look is a separate mesh that copies the body's pose. Its animation Blueprint adds layers on top, so an animation can move the upper body while the legs keep following movement.</p>
-  <div class="tw"><table>
-    <tr><th>Slot</th><th>Moves</th><th>Used for</th><th>Animation Blueprint</th></tr>
-    <tr><td><code>FullBody</code></td><td>Whole body, over every other layer</td><td><code>TakedownAnim</code>, <code>TakedownVictimAnim</code></td><td><code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>UpperBodyFull</code></td><td>Spine, both arms, head</td><td><code>ReloadAnim</code>, <code>ThrowAnim</code>, <code>FireAnim</code> of melee weapons</td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>UpperBody</code></td><td>Both arms in <code>ABP_LookUpperBody</code>, right arm in <code>ABP_Revenant</code></td><td>The player's <code>FireAnim</code>, <code>AimAnim</code>, <code>ReadyAnim</code></td><td><code>ABP_Revenant</code>, <code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>CoverArms</code></td><td>Both arms, over <code>CoverBody</code></td><td><code>CoverArmsAnim</code>; <code>ReloadAnim</code> while in the cover pose</td><td><code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>CoverBody</code></td><td>Whole body, under the upper-body layer</td><td>Cover pose and peek animations</td><td><code>ABP_LookUpperBody</code></td></tr>
-    <tr><td><code>DefaultSlot</code></td><td>Whole body</td><td><code>TakedownVictimMontage</code>, call-out, enemy fire and aim</td><td>The body</td></tr>
-  </table></div>
-  <ul>
-    <li><b>Play an upper-body animation.</b> Call <code>PlayUpperBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>UpperBodySlot</code> on the look, and falls back to the whole body when the character has no look.</li>
-    <li><b>Play a whole-body animation.</b> Call <code>PlayFullBodyAnim(Anim, PlayRate)</code> on the character, or send it as a <code>BPI_Combatant</code> message. It plays in the slot named by <code>FullBodySlot</code> on the look.</li>
-    <li><b>Full upper-body attack.</b> Tick <code>IsFireAnimFullUpperBody</code> on a weapon class to play its <code>FireAnim</code> through <code>PlayUpperBodyAnim</code>. It is on for <code>BP_BaseMeleeWeapon</code>.</li>
-    <li><b>Change the player's look.</b> Set <code>LookClass</code> on <code>BP_Player</code> to the look Blueprint, set that Blueprint's mesh to use <code>ABP_LookUpperBody</code> as its Anim Class, and point the player's weapon rows and <code>ThrowAnim</code> at animations on that mesh's skeleton. <code>BP_Manny</code> uses the <code>_Manny</code> animations, with the two-handed <code>AS_PistolGameAimPose_01_Manny</code>, <code>AS_RecoilRevolver_01_Manny</code> and <code>AS_PistolRecoil_01_Manny</code> for aim and fire; <code>BP_Revenant</code> uses the <code>_Rev</code> animations and <code>A_Rev_PistolAim_R</code> / <code>A_Rev_PistolFire_R</code>.</li>
-    <li><b>Change what a layer moves.</b> Open the animation Blueprint and change the bone on the Layered Blend Per Bone node: the layer moves that bone and everything below it.</li>
-  </ul>
-  <p><code>IsAnimOnVisualMesh</code> on the character chooses where weapon animations play: on for a character whose look is a separate mesh with its own skeleton (<code>BP_Player</code>), off to play them on the character's own mesh.</p>
-  <div class="note">Jumps and drops make landing noise. Vaults and climbs do not.</div>
-</section>
-
-<section id="takedown">
-  <h2>Takedown</h2>
-  <p><code>AC_Stealth</code> is a component that the player controller, <code>BP_PlayerController</code>, adds to the player pawn in <code>SetupPawn</code>. Ten times a second it looks for a character that can be taken down; when there is one, <code>WBP_Game</code> shows <b>[F] Takedown</b> in place of the cover prompt.</p>
-  <div class="tw"><table>
-    <tr><th>Rule</th><th>Value</th><th>Where</th></tr>
-    <tr><td>Distance to the victim</td><td class="n">up to 150 cm</td><td><code>TakedownRange</code> in <code>DT_Stealth</code></td></tr>
-    <tr><td>Player must be behind the victim</td><td class="n">within 60° of straight behind</td><td><code>TakedownHalfAngle</code></td></tr>
-    <tr><td>Player's input is locked for</td><td class="n">4.0 s</td><td><code>TakedownTime</code></td></tr>
-    <tr><td>Attacker starts this far behind the victim</td><td class="n">53 cm</td><td><code>TakedownPairDistance</code> on <code>AC_Stealth</code></td></tr>
-    <tr><td>Victim's state</td><td>Unaware or suspicious. Not investigating, checking on an ally or in combat.</td><td><code>CanBeTakenDown</code> on <code>BP_BaseEnemy</code></td></tr>
-  </table></div>
-  <div class="flow"><span><code>IA_Takedown</code></span><i>→</i><span><code>AC_Stealth.TryTakedown</code></span><i>→</i><span>Victim's <code>ReceiveTakedown</code> via <code>BPI_Combatant</code></span><i>→</i><span><code>AC_Health</code> kills it</span><i>→</i><span>Input returns after <code>TakedownTime</code></span></div>
-  <p>The kill makes no noise and a dead enemy cannot finish a call-out, so the rest of the squad stays unaware. The body stays where it falls and can be found (see <a href="#bodies">Bodies</a>). To let a different kind of unit be taken down, or never be, override <code>CanBeTakenDown</code> on its class. Dispatchers on the component: <code>OnTakedownAvailable(IsAvailable)</code> and <code>OnTakedown</code>.</p>
-  <h3>Change the takedown animation</h3>
-  <p>The attacker and victim animations are a matched pair and play on the looks, whole body. All of these are in Class Defaults.</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>On</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>TakedownAnim</code></td><td><code>AC_Stealth</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Attacker's animation, on the player look's skeleton</td></tr>
-    <tr><td><code>TakedownVictimAnim</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Sequence (Soft Reference)</td><td>Victim's animation, on that character's look skeleton</td></tr>
-    <tr><td><code>TakedownVictimMontage</code></td><td><code>BP_BaseCombatCharacter</code></td><td class="ty">Anim Montage (Soft Reference)</td><td>The same victim animation for the body. Its length sets when the body goes limp.</td></tr>
-    <tr><td><code>TakedownPairDistance</code></td><td><code>AC_Stealth</code></td><td class="ty">Float</td><td>Gap between the two at the first frame of the pair (53)</td></tr>
-    <tr><td><code>TakedownMoveOffset</code></td><td><code>AC_Stealth</code></td><td class="ty">Vector</td><td>How far the attacker ends from where it started, X forward and Y right (-106, -25, 0)</td></tr>
-    <tr><td><code>TakedownMoveDelay</code>, <code>TakedownMoveTime</code></td><td><code>AC_Stealth</code></td><td class="ty">Float</td><td>When that move starts and how long it takes, in seconds (1.73, 1.84)</td></tr>
-    <tr><td><code>TakedownTime</code></td><td><code>DT_Stealth</code></td><td class="ty">Float</td><td>How long the player's input is locked. Match the animation's played length (4.0).</td></tr>
-  </table></div>
-  <ol>
-    <li>Convert both animations of the pair for the skeletons they play on (see <a href="#kit-anims">Animations from the kit</a>).</li>
-    <li>Set each animation's <b>Rate Scale</b> so the pair lasts the time you want, and set <code>TakedownTime</code> to that time.</li>
-    <li>Make a montage from the victim animation on the body skeleton for <code>TakedownVictimMontage</code>.</li>
-    <li>If the attacker travels during the animation, remove that travel from its pelvis and enter it in <code>TakedownMoveOffset</code>, <code>TakedownMoveDelay</code> and <code>TakedownMoveTime</code>, so the character itself moves and ends where the animation ends.</li>
-  </ol>
-</section>
-
-<section id="distraction">
-  <h2>Distraction throw</h2>
-  <p>Hold <code>IA_Throw</code> to aim, release to throw (see <a href="#controls">Controls</a>). <code>AC_Stealth</code> on the player spawns a <code>BP_Distraction</code> and launches it along the camera direction, tilted 12° upward. While aiming, <code>BP_ThrowArc</code> shows the predicted path as a curved line with a marker where the throw will land. Set <code>ArcMaterial</code> and <code>ArcWidth</code> on <code>BP_ThrowArc</code> to restyle it, or set <code>ArcClass</code> on <code>AC_Stealth</code> to use a different arc actor.</p>
-  <div class="flow"><span><code>StartThrowAim</code></span><i>→</i><span><code>ReleaseThrow</code> spawns <code>BP_Distraction</code></span><i>→</i><span>It lands: <code>ReportDistraction</code> on the director</span><i>→</i><span>Nearest free enemy in range: <code>HearDistraction</code></span><i>→</i><span>Investigate at a walk, look around, return</span></div>
-  <p>Only one enemy responds: the nearest one within range that is not dead, in combat, already investigating, at a body or checking on an ally (<code>CanBeDistracted</code> on the brain, which also ignores throws from its own team). A suspicious enemy can be distracted.</p>
-  <div class="tw"><table>
-    <tr><th><code>DT_Stealth</code> column</th><th>Type</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>DistractionCarry</code></td><td class="ty">Integer</td><td>How many the player starts with</td><td class="n">3</td></tr>
-    <tr><td><code>DistractionNoiseRange</code></td><td class="ty">Float</td><td>How far from the landing point an enemy can be drawn</td><td class="n">800 cm</td></tr>
-    <tr><td><code>DistractionThrowSpeed</code></td><td class="ty">Float</td><td>Launch speed; higher throws further</td><td class="n">1400 cm/s</td></tr>
-    <tr><td><code>ThrowReleaseTime</code></td><td class="ty">Float</td><td>Seconds into <code>ThrowAnim</code> when the object leaves the hand. Match it to the release frame of the animation.</td><td class="n">0.85 s</td></tr>
-    <tr><td><code>ThrowHandSocket</code></td><td class="ty">Name</td><td>Bone or socket on the character's visible mesh the object leaves from</td><td class="n">hand_r</td></tr>
-    <tr><td><code>ThrowStartOffset</code></td><td class="ty">Vector</td><td>Where the aiming arc starts, relative to the character (forward, right, up). Set it to where the hand is at the release frame.</td><td class="n">40, 35, 85 cm</td></tr>
-  </table></div>
-  <p>The count is <code>DistractionCount</code> on <code>AC_Stealth</code>; add to it to give the player more (for example from a pickup). <code>RefillDistractions</code> sets it back to <code>DistractionCarry</code>; <code>BP_PlayerController</code> calls it when a checkpoint is reached. <code>OnDistractionChanged(Count)</code> fires after each throw and each refill, and <code>WBP_Game</code> shows "Distractions left: N". To throw a different object, make a child of <code>BP_Distraction</code> and set <code>DistractionClass</code> on <code>AC_Stealth</code>.</p>
-</section>
-
-<section id="bodies">
-  <h2>Bodies and checking on allies</h2>
-  <p>A dead enemy stays where it falls for the rest of the encounter. If no living squad mate had a target when it died, <code>BP_SquadDirector</code> adds it to <code>UnfoundBodies</code>; a death during a fight is already known and is not listed.</p>
-  <h3>Finding a body</h3>
-  <p>Twice a second, each enemy that is not in combat runs <code>ScanForBodies</code> on its brain: an unfound body within <code>BodySightRange</code>, inside the sight cone and with a clear line to it, is found.</p>
-  <div class="flow"><span>Body seen: <code>FindBody</code>, "Man down!"</span><i>→</i><span>InvestigateBody: run to it</span><i>→</i><span>Crouch for <code>BodyCheckTime</code></span><i>→</i><span><code>RaiseAlarm</code> on the director</span><i>→</i><span>Squad within 25 m runs over; the rest turn and watch</span></div>
-  <p>The alarm is only raised when the crouch finishes. <b>Kill the finder first and nobody is told</b>; his body becomes a second unfound body. After the alarm the squad looks around and, finding nothing, returns to post.</p>
-  <h3>CheckOnAlly (off by default)</h3>
-  <p>With this on, the director runs a radio check every <code>RadioCheckInterval</code> seconds. For each unfound body it sends the nearest free enemy, who says "Report in. ...Going to check." and walks to where that squad mate died. Seeing the body on the way starts InvestigateBody. A check that ends without finding the body makes the squad Cautious. If he cannot find a path he gives up after a few seconds and the next check sends someone else; the same enemy is not asked again for 60 s.</p>
-  <div class="tip"><b>To turn it on:</b> open <code>BP_SquadDirector</code> and tick <code>IsCheckOnAllyEnabled</code> in Class Defaults. With it off, a body is only discovered by an enemy who sees it.</div>
-  <div class="tw"><table>
-    <tr><th>Setting</th><th>Where</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>IsCheckOnAllyEnabled</code></td><td><code>BP_SquadDirector</code></td><td>Radio checks and the CheckOnAlly state</td><td>off</td></tr>
-    <tr><td><code>RadioCheckInterval</code></td><td><code>DT_Stealth</code></td><td>Seconds between radio checks, and from a death to the first one</td><td class="n">30 s</td></tr>
-    <tr><td><code>BodySightRange</code></td><td><code>DT_Stealth</code></td><td>How far away a body can be seen</td><td class="n">2000 cm</td></tr>
-    <tr><td><code>BodyCheckTime</code></td><td><code>DT_Stealth</code></td><td>Seconds crouched at the body before the alarm</td><td class="n">2 s</td></tr>
-    <tr><td><code>BarkBody</code>, <code>BarkCheckAlly</code></td><td><code>DT_Stealth</code></td><td>The two lines</td><td>see above</td></tr>
-    <tr><td><code>BodyLifeSpan</code></td><td><code>BP_BaseEnemy</code> defaults</td><td>Seconds before a body is removed. 0 keeps it for the whole encounter.</td><td class="n">0</td></tr>
-  </table></div>
-  <div class="note">To remove bodies after a time, set <code>BodyLifeSpan</code> to a number of seconds. A removed body can no longer be found.</div>
-</section>
-
-<section id="feedback">
-  <h2>Stealth feedback on the HUD</h2>
-  <p><code>WBP_Game</code> shows two things, both read from every <code>BP_SquadDirector</code> in the level. Each has its own switch on <code>WBP_Game</code>.</p>
-  <div class="tw"><table>
-    <tr><th>Element</th><th>What the player sees</th><th>Switch</th></tr>
-    <tr><td>Awareness marker</td><td>A "?" and a bar above an enemy that is noticing someone. The bar is that enemy's awareness. It turns to a full bar when the enemy investigates or searches, and to "!" in combat.</td><td><code>CanShowAwarenessMarkers</code></td></tr>
-    <tr><td>Threat arrow</td><td>An arrow around the crosshair pointing towards the enemy whose awareness is rising fastest. Up is straight ahead of the camera.</td><td><code>CanShowThreatIndicator</code></td></tr>
-  </table></div>
-  <div class="tw"><table>
-    <tr><th>Setting</th><th>Type</th><th>Where</th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>MarkerHeight</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Height of the marker above the enemy's centre</td><td class="n">115 cm</td></tr>
-    <tr><td><code>ThreatArrowRadius</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Distance of the arrow from the crosshair, in screen units</td><td class="n">70</td></tr>
-    <tr><td><code>ThreatSampleInterval</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>How often the fastest-rising enemy is worked out</td><td class="n">0.2 s</td></tr>
-    <tr><td><code>MinRisingRate</code></td><td class="ty">Float</td><td><code>WBP_Game</code></td><td>Awareness must rise at least this fast, per second, for the arrow to show</td><td class="n">2</td></tr>
-    <tr><td><code>SuspiciousColor</code>, <code>InvestigatingColor</code>, <code>CombatColor</code></td><td class="ty">Linear Color</td><td><code>WBP_AwarenessMarker</code></td><td>Bar colour at each stage</td><td>yellow, orange, red</td></tr>
-  </table></div>
-  <h3>Restyle it</h3>
-  <p>Open <code>WBP_AwarenessMarker</code> and change the <code>Icon</code> text block and the <code>Fill</code> progress bar. In <code>WBP_Game</code>, <code>ThreatArrow</code> is a plain text block: change its font, size or text. Markers are created inside the <code>MarkerLayer</code> canvas, one per squad member, and reused.</p>
-  <h3>Where the data comes from</h3>
-  <div class="tw"><table>
-    <tr><th>Function</th><th>On</th><th>Returns</th></tr>
-    <tr><td><code>GetMembers</code></td><td><code>BP_SquadDirector</code></td><td>Every brain in that squad</td></tr>
-    <tr><td><code>GetLevelMembers</code></td><td><code>BP_SquadDirector</code></td><td>Every brain in every squad</td></tr>
-    <tr><td><code>FindDirectorFor</code></td><td><code>BP_SquadDirector</code></td><td>The director that owns a location</td></tr>
-    <tr><td><code>GetSquadAlertRank</code></td><td><code>BP_SquadDirector</code></td><td>The highest rank among living members</td></tr>
-    <tr><td><code>GetAwareness</code></td><td><code>AC_EnemyBrain</code></td><td>0 to 100</td></tr>
-    <tr><td><code>GetAlertRank</code></td><td><code>AC_EnemyBrain</code></td><td>0 Unaware, 1 Cautious, 2 Suspicious, 3 Investigating, 4 Searching, 5 Combat. A dead enemy is 0.</td></tr>
-  </table></div>
-</section>
-
-<section id="support">
-  <h2>Checkpoints, HUD and damage numbers</h2>
-  <ul>
-    <li><b>Checkpoints.</b> <code>BP_Checkpoint</code> has a trigger volume and a <code>SpawnPoint</code>. When the player walks in, it activates once and raises <code>OnReached</code>; the player respawns at the latest one, and reaching one refills the player's distractions. <code>Order</code> numbers them. The trigger does not block shots.</li>
-    <li><b>HUD.</b> <code>HUD_CoverShooter</code> is the game mode's HUD class. It creates the widgets and is the only thing other Blueprints talk to: <code>BindToPawn</code>, <code>RefreshWeapon(InPawn)</code> after a weapon switch, <code>ShowNotice(Message)</code>, <code>ShowEndScreen(Title)</code>, <code>TogglePause</code>. Reach it with Get HUD on the player controller. <code>WBP_Game</code> binds to the player weapon's <code>OnAmmoChanged</code> and <code>OnReloadStarted</code>, to health, to cover and to <code>AC_Stealth</code>, and draws the <a href="#feedback">stealth feedback</a>. A new weapon needs no HUD work.</li>
-    <li><b>Damage numbers.</b> <code>BP_DamageNumber</code> spawns from the weapon's <code>OnDamageDealt</code> when the shooter's character row has <code>HasDamageNumbers</code> on. Weak-point hits are styled differently.</li>
-  </ul>
-</section>
-
-<section id="controls">
-  <h2>Controls</h2>
-  <div class="tw"><table>
-    <tr><th>Action</th><th>Input Action</th><th>Keyboard and mouse</th><th>Controller</th></tr>
-    <tr><td>Move</td><td><code>IA_Move</code></td><td>W A S D</td><td>Left stick</td></tr>
-    <tr><td>Look</td><td><code>IA_Look</code>, <code>IA_Look_Gamepad</code></td><td>Mouse</td><td>Right stick</td></tr>
-    <tr><td>Aim</td><td><code>IA_Aim</code></td><td>Right mouse button</td><td>Left trigger</td></tr>
-    <tr><td>Fire</td><td><code>IA_Fire</code></td><td>Left mouse button</td><td>Right trigger</td></tr>
-    <tr><td>Reload</td><td><code>IA_Reload</code></td><td>R</td><td>Left face button (X / Square)</td></tr>
-    <tr><td>Switch weapon</td><td><code>IA_SwitchWeapon</code></td><td>X</td><td>D-pad down</td></tr>
-    <tr><td>Sprint (hold)</td><td><code>IA_Sprint</code></td><td>Left Shift</td><td>none</td></tr>
-    <tr><td>Sprint on / off</td><td><code>IA_SprintToggle</code></td><td>none</td><td>Left stick click</td></tr>
-    <tr><td>Walk</td><td><code>IA_Walk</code></td><td>Left Ctrl</td><td>none</td></tr>
-    <tr><td>Crouch; slide while sprinting. Pressing sprint while crouched stands up.</td><td><code>IA_Crouch</code></td><td>C</td><td>Right stick click</td></tr>
-    <tr><td>Jump</td><td><code>IA_Jump</code></td><td>Space</td><td>Bottom face button (A / Cross)</td></tr>
-    <tr><td>Vault and climb</td><td><code>IA_Traverse</code></td><td>Space</td><td>Bottom face button (A / Cross)</td></tr>
-    <tr><td>Take or leave cover</td><td><code>IA_Cover</code></td><td>Q</td><td>Right face button (B / Circle)</td></tr>
-    <tr><td>Dash to another cover</td><td><code>IA_Cover</code> while in cover</td><td>Hold W, A, S or D toward the cover, then Q</td><td>Hold the left stick toward the cover, then right face button (B / Circle)</td></tr>
-    <tr><td>Takedown</td><td><code>IA_Takedown</code></td><td>F</td><td>Right shoulder</td></tr>
-    <tr><td>Throw distraction (hold to aim, release to throw)</td><td><code>IA_Throw</code></td><td>G</td><td>D-pad up</td></tr>
-    <tr><td>Pause</td><td><code>IA_Pause</code></td><td>P, Tab</td><td>Start</td></tr>
-    <tr><td>Show cover debug</td><td><code>IA_CoverDebug</code></td><td>K</td><td>none</td></tr>
-  </table></div>
-  <p>Every action is mapped in one mapping context, <code>IMC_CoverShooter</code>, in <code>Input</code>. To rebind, open it and change the key on the action's row. To add a button, create an Input Action in <code>CoverShooter/Input</code>, map it in <code>IMC_CoverShooter</code>, and handle its event in <code>BP_PlayerController</code>, which calls the matching function on the pawn, its weapon (through <code>GetWeapon</code>) or its components.</p>
-</section>
-
-<section id="glyphs">
-  <h2>Button icons</h2>
-  <p>On-screen prompts show the icon of the button bound to an Input Action, and swap between keyboard and controller icons as soon as the player uses the other device. This is Common UI's input system: each device has a controller data Blueprint that maps keys to icon textures.</p>
-  <div class="tw"><table>
-    <tr><th>Asset</th><th>What it holds</th></tr>
-    <tr><td><code>BP_ControllerData_Keyboard</code></td><td>Every keyboard key and mouse button</td></tr>
-    <tr><td><code>BP_ControllerData_Xbox</code></td><td>Xbox controller buttons, sticks and D-pad</td></tr>
-    <tr><td><code>BP_ControllerData_PlayStation</code></td><td>PlayStation controller buttons, sticks and D-pad</td></tr>
-    <tr><td><code>BP_ControllerData_Switch</code></td><td>Switch controller buttons, sticks and D-pad</td></tr>
-    <tr><td><code>CoverShooter/UI/Glyphs</code></td><td>The icon textures, one folder per device (<code>Keyboard</code>, <code>Xbox</code>, <code>PlayStation</code>, <code>Switch</code>) plus <code>Gamepad</code> for the stick icons all controllers share</td></tr>
-  </table></div>
-  <p>The Blueprints are in <code>CoverShooter/UI/Input</code> and are registered in Project Settings &rarr; Game &rarr; Common Input &rarr; Windows, under Controller Data. The default gamepad there is <code>Xbox</code>.</p>
-  <h3>How the controller type is detected</h3>
-  <p>The <b>Game Input</b> plugin reads controllers and reports what kind each one is. Each controller data Blueprint lists the hardware it answers to in <code>Gamepad Hardware Id Mapping</code>, and Common UI picks the Blueprint that matches the controller in use.</p>
-  <div class="tw"><table>
-    <tr><th>Blueprint</th><th>Input Device Name</th><th>Hardware Device Identifier</th></tr>
-    <tr><td><code>BP_ControllerData_Xbox</code></td><td><code>GameInput</code></td><td><code>XboxOne</code>, <code>Xbox360</code></td></tr>
-    <tr><td><code>BP_ControllerData_PlayStation</code></td><td><code>GameInput</code></td><td><code>PlayStation</code></td></tr>
-    <tr><td><code>BP_ControllerData_Switch</code></td><td><code>GameInput</code></td><td><code>Switch</code></td></tr>
-  </table></div>
-  <p><code>PlayStation</code> and <code>Switch</code> are names this project gives to specific controllers. They are set in Project Settings &rarr; Plugins &rarr; Game Input Plugin Settings &rarr; Device Configurations: one entry per controller model with its Vendor Id and Product Id, <b>Override Hardware Device Id String</b> ticked and the name typed in. The entries cover the DualSense, DualSense Edge, both DualShock 4 models, the Switch Pro Controller and the Switch 2 Pro Controller. A controller that is not listed shows the default gamepad icons.</p>
-  <p>To add a controller model, connect it, search the output log for <code>VendorId</code> to read its two numbers, and add a Device Configurations entry with the name of the icon set it should use.</p>
-  <h3>Show an icon in a widget</h3>
-  <ol>
-    <li>Add a <b>Common Action Widget</b> to the widget.</li>
-    <li>Call <code>SetEnhancedInputAction</code> on it with the Input Action, for example <code>IA_Cover</code>.</li>
-  </ol>
-  <p>The widget looks up the key mapped to that action in <code>IMC_CoverShooter</code> for the device in use, so rebinding an action changes its icon. <code>WBP_Game</code> does this for the cover and takedown prompt: <code>SetCoverPrompt(PromptText, IsShown, Action)</code> sets the text and the icon on <code>PromptGlyph</code>.</p>
-  <h3>Change an icon</h3>
-  <p>Open the device's controller data Blueprint, find the key in <code>Input Brush Data Map</code> under Class Defaults, and set its brush image. To add a key that has no icon yet, add an entry with the key and a brush.</p>
-  <h3>Add another controller</h3>
-  <ol>
-    <li>Import its icons into a new folder under <code>CoverShooter/UI/Glyphs</code>.</li>
-    <li>Duplicate <code>BP_ControllerData_Xbox</code>, set <code>Gamepad Name</code> to the new name and point each key's brush at the new icons.</li>
-    <li>Add the Blueprint to Controller Data in the Common Input project settings.</li>
-    <li>Fill <code>Gamepad Hardware Id Mapping</code> on the new Blueprint and add a Device Configurations entry for each model, as above.</li>
-  </ol>
-</section>
-
-<section id="perf">
-  <h2>Performance</h2>
-  <p>The base character runs an animation budget that lowers the animation update rate for distant and off-screen characters:</p>
-  <div class="tw"><table>
-    <tr><th>Setting on <code>BP_BaseCombatCharacter</code></th><th>Effect</th><th>Default</th></tr>
-    <tr><td><code>HasAnimBudget</code></td><td>Master switch</td><td>on</td></tr>
-    <tr><td><code>AnimFarDistance</code>, <code>AnimFarInterval</code></td><td>Beyond this distance, animation updates at this interval</td><td class="n">2000 cm, 0.033 s</td></tr>
-    <tr><td><code>AnimOffscreenInterval</code></td><td>Off screen, animation updates at this interval; only montages tick</td><td class="n">0.2 s</td></tr>
-    <tr><td><code>AnimBudgetCheckInterval</code></td><td>How often each character re-checks which band it is in</td><td class="n">0.1 s</td></tr>
-  </table></div>
-  <p>When adding AI features, keep per-frame work out of tasks. Put checks on a timer or behind a brain flag, as the existing tasks do.</p>
-</section>
-
-<section id="gym">
-  <h2>Test gym</h2>
-  <p><code>Levels/L_TestGym</code> has eight walled lanes, each labelled in the level with text signs. Use it after any change to the systems above.</p>
-  <div class="tw"><table>
-    <tr><th>Lane</th><th>Tests</th></tr>
-    <tr><td>1 · Traversal</td><td>Locomotion, slide, player vault and climb. Vaults from 0.5 to 1.25 m, thin and thick walls, hurdles in a row, a table with a step down, climbs from 1.5 to 2.5 m, and 1 m / 2 m / 3 m steps ending in a drop</td></tr>
-    <tr><td>2 · Cover</td><td><code>BP_Cover</code> pieces with low and high cover slots, peeking, walking along a low wall and a long high wall, dashing between covers, vault over low cover</td></tr>
-    <tr><td>3 · Stealth and falloff</td><td>One guard and a 30 m sight line for the awareness meter, footstep noise, takedowns and damage falloff; a marked shadow volume 18 m from the guard</td></tr>
-    <tr><td>4 · Enemy vault and climb</td><td>A patrolling enemy whose path crosses a 125 cm wall and a 200 cm platform</td></tr>
-    <tr><td>5 · Combat</td><td>A hub of pads, one per fight (see <a href="#gym-combat">Combat tests</a>)</td></tr>
-    <tr><td>6 · Takedown and distraction</td><td>Two guards facing away: a takedown from behind, a distraction throw, a low wall and a shadow volume to hide in</td></tr>
-    <tr><td>7 · Weapons and weak points</td><td>A <code>BP_TargetDummy</code> that never fights back or dies, for hit zone multipliers on the damage numbers; a guard facing away for the baton; weapon switching, reload and the suppressed pistol</td></tr>
-    <tr><td>8 · Enemy spawners</td><td>Six rooms, one <code>BP_EnemySpawner</code> per spawn condition: level start, trigger volume, alert level, spawner cleared, timer, and a <code>BP_SpawnerSwitch</code> for manual</td></tr>
-  </table></div>
-  <h3 id="gym-combat">Combat tests</h3>
-  <p>The <b>5 COMBAT</b> pad arrives at a second row of pads, one per fight. Each fight is in its own walled room far enough from the others that nothing in one room is heard in the next. Every room has a checkpoint at its entrance, a <b>BACK TO COMBAT TESTS</b> pad and a <b>BACK TO START</b> pad.</p>
-  <div class="tw"><table>
-    <tr><th>Pad</th><th>Fight</th></tr>
-    <tr><td>Shooter duel</td><td>One shooter with cover on both sides</td></tr>
-    <tr><td>Shooter squad</td><td>Three shooters with cover, in lane 5: attack tokens, flanking and advancing</td></tr>
-    <tr><td>Melee duel</td><td>One <code>BP_MeleeEnemy</code></td></tr>
-    <tr><td>Melee rush</td><td>Three <code>BP_MeleeEnemy</code> at once</td></tr>
-    <tr><td>Mixed squad</td><td>Two shooters and two <code>BP_MeleeEnemy</code></td></tr>
-    <tr><td>Open ground</td><td>Two shooters in a room with no cover, so they fight from the open</td></tr>
-  </table></div>
-  <p>To add a fight: wall off a room, place <code>BP_Cover</code> pieces and enemies in it, add a Nav Mesh Bounds Volume over the floor, place a <code>BP_SquadDirector</code> in the middle with a <code>SquadRadius</code> that covers the room, place a Target Point at the entrance, and add a <code>BP_WarpPad</code> to the row with that Target Point as its <code>Destination</code>. Keep rooms far enough apart that one room's <code>SquadRadius</code> does not reach the next.</p>
-  <h3>Warp pads</h3>
-  <p>The gym starts at a row of eight <code>BP_WarpPad</code> actors (<code>CoverShooter/Level</code>), one per lane, labelled on the floor. Step on a pad to arrive at the start of that lane. Each lane has a <b>BACK TO START</b> pad on its left side that returns to the row.</p>
-  <p>To add a warp anywhere, place a <code>BP_WarpPad</code> and set these in its Details panel:</p>
-  <div class="tw"><table>
-    <tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
-    <tr><td><code>Destination</code></td><td class="ty">Actor</td><td>Where the character arrives, facing the way this actor faces. A Target Point is enough.</td></tr>
-    <tr><td><code>TriggerTeam</code></td><td class="ty"><code>EN_Team</code></td><td>Team that the pad moves (<code>Player</code>)</td></tr>
-    <tr><td><code>ArrivalHeight</code></td><td class="ty">Float</td><td>Height above <code>Destination</code> at which the character is placed (100 cm)</td></tr>
+    <tr><td><code>Blueprints/Characters</code></td><td><code>BP_BaseCombatCharacter</code>, <code>BP_Player</code>, interface <code>BPI_Combatant</code></td></tr>
+    <tr><td><code>Blueprints/Characters/Data</code></td><td><code>DT_Characters</code>, <code>S_CharacterData</code>, <code>EN_Team</code>, <code>EN_BodyPart</code></td></tr>
+    <tr><td><code>Blueprints/Components</code></td><td><code>AC_Health</code>, <code>AC_Face</code> (2D face, see <a href="characters-faces.html">Faces</a>), <code>AC_Cover</code> (player cover), <code>AC_WeaponPickup</code> (finds and takes weapon pickups), <code>AC_Stealth</code> (player takedown and distraction throw), <code>AC_Drag</code> and <code>BPI_Draggable</code> (dragging)</td></tr>
+    <tr><td><code>Blueprints/Components/Data</code></td><td>Face expressions: <code>DT_FaceExpressions</code>, <code>S_FaceExpression</code>, <code>EN_FaceExpression</code></td></tr>
+    <tr><td><code>Blueprints/Weapons</code></td><td>Weapon base classes, the four weapon components, concrete weapons, the projectiles (<code>BP_BaseProjectile</code>, <code>BP_Rocket</code>), <code>BP_WeaponPickup</code> (a weapon lying in the level), <code>BP_Grenade</code> and <code>AC_GrenadeThrower</code></td></tr>
+    <tr><td><code>Blueprints/Weapons/Data</code></td><td><code>DT_Weapons</code> with the per-type tables <code>DT_RangeWeapons</code>, <code>DT_HitScanWeapons</code>, <code>DT_ProjectileWeapons</code> and <code>DT_MeleeWeapons</code>, and <code>DT_Grenades</code>; their row structs <code>S_WeaponData</code>, <code>S_RangeWeaponData</code>, <code>S_HitScanWeaponData</code>, <code>S_ProjectileWeaponData</code>, <code>S_MeleeWeaponData</code> and <code>S_GrenadeData</code>; the falloff entry struct <code>S_DamageFalloff</code>; <code>EN_AttachmentSlot</code></td></tr>
+    <tr><td><code>Blueprints/AI</code></td><td><code>BP_BaseEnemy</code>, <code>BP_BaseEnemyController</code>, <code>BP_MeleeEnemy</code>, <code>BP_KnifeEnemy</code>, <code>BP_HeavyEnemy</code>, <code>BP_SniperEnemy</code>, <code>AC_EnemyBrain</code>, <code>ST_Enemy</code>, the combat trees (<code>ST_Combat_*</code>), <code>BP_SquadDirector</code>, <code>BP_EnemySpawner</code>, <code>BP_PatrolPath</code>, <code>BP_TraversalLink</code></td></tr>
+    <tr><td><code>Blueprints/AI/Tasks</code></td><td>State tree tasks (<code>STT_*</code>) and the condition <code>STC_BrainFlag</code></td></tr>
+    <tr><td><code>Blueprints/AI/EQS</code></td><td>Environment queries for cover, flanking, firing positions, search points and look-around points</td></tr>
+    <tr><td><code>Blueprints/AI/Data</code></td><td><code>EN_SpawnCondition</code>, <code>EN_ReinforceCondition</code>, <code>S_Reinforcement</code></td></tr>
+    <tr><td><code>Blueprints/Stealth</code></td><td><code>BP_Distraction</code>, <code>BP_ThrowArc</code>, <code>BP_ShadowVolume</code></td></tr>
+    <tr><td><code>Blueprints/Stealth/Data</code></td><td><code>DT_Stealth</code>, <code>S_StealthData</code>, <code>EN_AlertLevel</code></td></tr>
+    <tr><td><code>Blueprints/Cover</code></td><td><code>BP_Cover</code>, <code>BP_CoverSlot</code>, <code>AC_CoverDamage</code>, <code>BP_CoverDebris</code>, <code>BPI_Destructible</code></td></tr>
+    <tr><td><code>Blueprints/Cover/Data</code></td><td><code>DT_CoverMaterials</code>, <code>S_CoverMaterialData</code></td></tr>
+    <tr><td><code>Blueprints/Checkpoints</code></td><td><code>BP_Checkpoint</code></td></tr>
+    <tr><td><code>Blueprints/Level</code></td><td><code>BP_KillVolume</code> (see <a href="other-killvolume.html">Custom kill volume</a>), <code>BP_WarpPad</code></td></tr>
+    <tr><td><code>Blueprints/UI</code></td><td><code>BP_DamageNumber</code>, <code>HUD_CoverShooter</code>, the function library <code>BFL_HudMessages</code>; widgets <code>WBP_Game</code>, <code>WBP_Crosshair</code>, <code>WBP_PauseMenu</code>, <code>WBP_Death</code>, <code>WBP_DamageNumber</code>, <code>WBP_Button</code>, <code>WBP_RootLayout</code>; <code>Input</code> holds the controller icon sets; <code>Data</code> holds <code>EN_GamepadGlyphs</code> and <code>S_HudMessage</code></td></tr>
+    <tr><td><code>Blueprints/Game</code></td><td><code>BP_PlayerController</code> (handles every input action and sets up the player pawn), <code>GM_CoverShooter</code> (game mode; its HUD class is <code>HUD_CoverShooter</code>), <code>GI_CoverShooter</code> (game instance; persists across level loads; set under Project Settings, Maps &amp; Modes, Game Instance Class)</td></tr>
+    <tr><td><code>Blueprints/Audio</code></td><td><code>BPI_SoundManager</code>, <code>BP_MusicVolume</code>, <code>BP_AmbienceVolume</code>; in <code>Data</code>: <code>DT_Music</code>, <code>DT_Ambience</code>, <code>DT_MusicStates</code>, <code>EN_MusicState</code> (see <a href="audio-music.html">Music</a>)</td></tr>
+    <tr><td><code>Audio/Channels</code></td><td>Audio channels <code>SCL_Master</code>, <code>SCL_Music</code>, <code>SCL_Voice</code>, <code>SCL_SFX</code>, <code>SCL_Ambience</code></td></tr>
+    <tr><td><code>Audio/Attenuations</code></td><td><code>SA_Voice</code> and <code>SA_SFX</code> (distance settings for voices and for effects)</td></tr>
+    <tr><td><code>Audio/Voice</code></td><td>Enemy voice recordings and their MetaSounds (see <a href="stealth-awareness.html#voice">Voice lines and audio channels</a>)</td></tr>
+    <tr><td><code>Audio/SFX</code></td><td>Sound cues for weapons, footsteps, movement and melee</td></tr>
+    <tr><td><code>Audio/Music</code></td><td>Music tracks</td></tr>
+    <tr><td><code>Art/Animations</code></td><td><code>ABP_LookUpperBody</code> and the pistol poses; <code>Kit</code> holds the converted weapon, cover, takedown, hit and death animations, and <code>AS_Smoking</code> (see <a href="stealth-noise.html#kit-anims">Converting animations</a>)</td></tr>
+    <tr><td><code>Art/Mesh</code></td><td>Weapon and grenade meshes</td></tr>
+    <tr><td><code>Art/Materials</code></td><td><code>M_Face</code> and the bullet hole decal</td></tr>
+    <tr><td><code>Art/VFX/Particles</code></td><td>Muzzle flashes, impacts and the grenade explosion</td></tr>
+    <tr><td><code>Art/VFX/Niagara</code></td><td>Niagara effects</td></tr>
+    <tr><td><code>Art/Textures/Glyphs</code></td><td>Button icons, one folder per device</td></tr>
+    <tr><td><code>Input</code></td><td>Every Input Action (<code>IA_*</code>) and the mapping context <code>IMC_CoverShooter</code></td></tr>
+    <tr><td><code>Maps</code></td><td><code>L_Game</code> (the game level; opens first in a build), <code>L_TestGym</code> (one lane per mechanic; opens first in the editor)</td></tr>
+    <tr><td><code>ThirdParty</code></td><td><code>Lyra/UI</code> (the ammo arc material from Epic's Lyra sample), <code>GameAnimationSample</code> (Epic's sample: <code>SandboxCharacter_CMC</code>, <code>AC_TraversalLogic</code> for vault and climb, the UEFN mannequin and locomotion animations), <code>ThirdPersonKit</code> (the kit's full set of meshes, sounds, effects and animations), <code>Mixamo</code> (Mixamo source animations, the retargeter <code>RTG_Mixamo_to_UEFN</code> and the rig <code>IK_Mixamo</code>) and <code>ParagonRevenant</code> (materials and textures behind the revolver and its impact effect)</td></tr>
   </table></div>
 </section>
 

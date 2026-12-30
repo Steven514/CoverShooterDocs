@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover shooter tech guide: Enemy AI: States</title>
+<meta name="claude:search" content="Technical guide to a Blueprint cover shooter built in Unreal Engine 5.9. It explains where the tuning numbers live in data tables, how the weapon, character, health, cover and enemy AI systems connect, and gives step-by-step recipes for adding a weapon, a unit, a patrol path and a traversal link. A long reference document with a section menu, tables and a class diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed section menu on the left, one reading column on the right; asset names always in mono so they can be searched in the Content Browser. */
+:root {
+  --bg: #f3f4f1;
+  --panel: #ffffff;
+  --ink: #1c2422;
+  --muted: #5b6763;
+  --line: #d5dad6;
+  --accent: #0d6b5f;
+  --accent-soft: #dcefe9;
+  --warn: #9a5a00;
+  --warn-soft: #fbefd6;
+  --code-bg: #e9ece8;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+    --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141917; --panel: #1c2321; --ink: #e6ebe8; --muted: #9aa7a2; --line: #303a37;
+  --accent: #5fc9b6; --accent-soft: #1d3530; --warn: #e6b05a; --warn-soft: #3a2e17; --code-bg: #262f2c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 28px 16px 28px 24px; border-right: 1px solid var(--line); }
+nav .brand { font-family: var(--f-display); font-size: 26px; font-weight: 700; line-height: 1.05; margin-bottom: 4px; }
+nav .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+nav h4 { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+nav a { display: block; padding: 4px 8px; margin-left: -8px; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+nav a:hover { background: var(--accent-soft); }
+nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding: 36px 40px 80px; min-width: 0; }
+section { max-width: 820px; margin-bottom: 56px; }
+h1 { font-family: var(--f-display); font-size: 46px; line-height: 1.02; margin: 0 0 10px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 31px; line-height: 1.1; margin: 0 0 12px; padding-top: 14px; border-top: 3px solid var(--ink); text-wrap: balance; }
+h3 { font-size: 17px; margin: 26px 0 8px; font-weight: 600; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+code, .a { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+ul, ol { margin: 0 0 12px; padding-left: 22px; max-width: 68ch; }
+li { margin-bottom: 5px; }
+ol.steps { list-style: none; padding: 0; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 10px 0 10px 46px; border-bottom: 1px solid var(--line); margin: 0; }
+ol.steps li ul, ol li ul { margin: 6px 0 2px; padding-left: 22px; }
+ol.steps li ul li, ol li ul li { margin-bottom: 2px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--panel); font-family: var(--f-display); font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+.tw { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td code, th code { white-space: nowrap; overflow-wrap: normal; }
+th { white-space: nowrap; }
+td.n {font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.note b { color: var(--warn); }
+.ty { color: var(--muted, inherit); font-size: 13px; white-space: nowrap; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 0 0 14px; max-width: 72ch; font-size: 15px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 0; }
+.quick a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; text-decoration: none; color: var(--ink); }
+.quick a:hover { border-color: var(--accent); }
+.quick b { display: block; font-size: 15px; }
+.quick span { color: var(--muted); font-size: 13.5px; }
+/* class tree */
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin: 0 0 14px; overflow-x: auto; }
+.tree .row { display: flex; gap: 14px; justify-content: center; min-width: 560px; }
+.tree .col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.box { border: 1.5px solid var(--ink); border-radius: 5px; padding: 8px 12px; background: var(--bg); text-align: center; min-width: 200px; }
+.box .nm { font-family: var(--f-mono); font-size: 13.5px; font-weight: 500; }
+.box .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.box .comp { margin-top: 6px; font-family: var(--f-mono); font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 2px 6px; display: inline-block; }
+.box.leaf { border-style: dashed; border-color: var(--muted); }
+.t3 { min-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.g3 .col { padding: 0 7px; }
+.g3 .s2 { grid-column: span 2; }
+.g3 .s3 { grid-column: span 3; }
+.t3 .bar { min-width: 0; margin-right: 0; }
+.stem { width: 1.5px; height: 18px; background: var(--ink); }
+.bar { height: 1.5px; background: var(--ink); width: 50%; min-width: 280px; margin: 0 auto; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+.flow span { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; }
+.flow i { color: var(--muted); font-style: normal; }
+.st { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 9px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.st.w { background: var(--warn-soft); color: var(--warn); }
+.meter { display: flex; height: 30px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); margin: 6px 0 4px; font-size: 12.5px; font-weight: 600; max-width: 640px; }
+.meter div { display: grid; place-items: center; color: var(--ink); }
+.meter .m1 { width: 25%; background: var(--code-bg); }
+.meter .m2 { width: 35%; background: var(--warn-soft); }
+.meter .m3 { width: 40%; background: var(--warn); color: var(--panel); }
+.ticks { display: flex; max-width: 640px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 200px minmax(0, 1fr); }
+  nav { padding: 20px 10px 20px 14px; }
+  nav a { font-size: 13.5px; }
+  main { padding: 24px 18px 60px; }
+  h1 { font-size: 36px; }
+}
+@media (max-width: 520px) {
+  .shell { grid-template-columns: 1fr; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 16px; }
+  nav .links { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  nav h4 { width: 100%; margin: 10px 0 2px; }
+  main { padding: 24px 16px 60px; }
+  h1 { font-size: 36px; }
+}
+nav h4 a { all: unset; cursor: pointer; }
+nav h4 a:hover { text-decoration: underline; }
+nav h4 a[aria-current] { color: var(--accent); }
+nav .links > a[aria-current] { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Sections">
+  <div class="links">
+  <h4><a href="project-setup.html">Start</a></h4>
+  <a href="project-setup.html">Project setup</a>
+  <a href="index.html#map">Where things live</a>
+  <h4><a href="weapons.html">Weapons</a></h4>
+  <a href="weapons.html">How weapons work</a>
+  <a href="weapons-stats.html">Editing weapon stats</a>
+  <a href="weapons-new-weapon.html">Creating a weapon</a>
+  <a href="weapons-starting-weapons.html">Set starting weapons</a>
+  <h4><a href="grenades.html">Grenades</a></h4>
+  <a href="grenades.html">Grenades</a>
+  <a href="grenades-stats.html">Editing grenade stats</a>
+  <h4><a href="characters.html">Characters</a></h4>
+  <a href="characters.html">Base character and health</a>
+  <a href="characters-stats.html">Editing unit stats</a>
+  <a href="characters-new-unit.html">Add a unit</a>
+  <a href="characters-faces.html">Faces</a>
+  <h4><a href="enemy-ai.html" aria-current="page">Enemy AI</a></h4>
+  <a href="enemy-ai.html">Brain and state tree</a>
+  <a href="enemy-ai-states.html" aria-current="page">States</a>
+  <a href="enemy-ai-squad.html">Squad director and call-outs</a>
+  <a href="enemy-ai-patrol.html">Patrol paths</a>
+  <a href="enemy-ai-spawners.html">Enemy spawners</a>
+  <a href="enemy-ai-links.html">Vault and climb links</a>
+  <a href="enemy-ai-avoidance.html">Avoidance</a>
+  <a href="enemy-ai-stats.html">Editing enemy AI stats</a>
+  <h4><a href="cover.html">Cover</a></h4>
+  <a href="cover.html">Cover pieces and slots</a>
+  <a href="cover-poses.html">Cover poses</a>
+  <a href="cover-dash.html">Dashing between covers</a>
+  <a href="cover-destructible.html">Destructible cover</a>
+  <a href="cover-blind-fire.html">Blind fire</a>
+  <a href="cover-peek.html">Peeking</a>
+  <a href="cover-eqs.html">Environment queries</a>
+  <a href="cover-stats.html">Editing cover stats</a>
+  <h4><a href="stealth.html">Stealth</a></h4>
+  <a href="stealth.html">Overview</a>
+  <a href="stealth-awareness.html">Awareness and alert levels</a>
+  <a href="stealth-shadow.html">Shadow volumes</a>
+  <a href="stealth-noise.html">Noise and hearing</a>
+  <a href="stealth-takedown.html">Takedown</a>
+  <a href="stealth-distraction.html">Distraction throw</a>
+  <a href="stealth-bodies.html">Dead bodies</a>
+  <a href="stealth-drag.html">Dragging</a>
+  <a href="stealth-feedback.html">HUD feedback</a>
+  <a href="stealth-stats.html">Editing stealth stats</a>
+  <h4><a href="ui.html">UI</a></h4>
+  <a href="ui.html">HUD</a>
+  <a href="ui-widgets.html">Widgets</a>
+  <a href="ui-hud-messages.html">HUD messages</a>
+  <a href="ui-glyphs.html">Button icons</a>
+  <h4><a href="audio.html">Audio</a></h4>
+  <a href="audio.html">Channels and sounds</a>
+  <a href="audio-attenuation.html">Attenuation</a>
+  <a href="audio-music.html">Music</a>
+  <a href="audio-ambience.html">Ambience</a>
+  <h4><a href="maps.html">Maps</a></h4>
+  <a href="maps.html">Game</a>
+  <a href="maps-gym.html">Test gym</a>
+  <h4><a href="checkpoints.html">Checkpoints</a></h4>
+  <a href="checkpoints.html">Checkpoints</a>
+  <a href="checkpoints-stats.html">Editing checkpoint stats</a>
+  <h4><a href="other-killvolume.html">Other</a></h4>
+  <a href="other-killvolume.html">Custom kill volume</a>
+  <a href="other-controls.html">Controls</a>
+  </div>
+</nav>
+<main>
+
+<section id="states">
+  <h2>States</h2>
+  <p>The tree picks the first child whose entry conditions pass, top to bottom, so order is priority.</p>
+  <div class="tw"><table>
+    <tr><th>State</th><th>Task</th><th>What the enemy does</th><th>Leaves when</th></tr>
+    <tr><td><span class="st w">Dead</span></td><td>—</td><td>Stops everything. The body stays and can be found.</td><td>Never</td></tr>
+    <tr><td><span class="st w">HitReact</span></td><td><code>STT_HitReact</code></td><td>Staggers after a heavy hit: stops for <code>HeavyHitStunTime</code> while the stagger animation plays</td><td>Reaction finishes → re-evaluate</td></tr>
+    <tr><td><span class="st w">Evade</span></td><td><code>STT_Evade</code></td><td>Leaves its cover slot and sprints to a point outside the danger radius. Entered from any state when <code>IsInDanger</code> turns true.</td><td>Danger time passes → re-evaluate</td></tr>
+    <tr><td><span class="st w">SquadRetreat</span></td><td><code>STT_SquadRetreat</code></td><td>Sent by the director's <a href="enemy-ai-squad.html#retreat">retreat</a>: leaves its cover slot and sprints to the retreat point. Entered from any state when <code>IsSquadRetreating</code> turns true.</td><td>Arrives, or 60 s pass → Ambush</td></tr>
+    <tr><td><span class="st">Combat</span></td><td><code>STT_CombatFocus</code></td><td>Parent of all fighting states. Keeps focus on the target.</td><td>Dies, heavy hit, or no longer in combat</td></tr>
+    <tr><td>&nbsp;&nbsp;Retreat</td><td><code>STT_TakeCover</code></td><td>Falls back to cover further from the target (<code>EQS_RetreatCover</code>)</td><td>Arrives or fails</td></tr>
+    <tr><td>&nbsp;&nbsp;AcquireCover</td><td><code>STT_TakeCover</code></td><td>Claims the best slot within <code>MaxCoverPathLength</code> and runs to it (<code>EQS_FindCover</code>)</td><td>Success → InCover. Failure → OpenFire.</td></tr>
+    <tr><td>&nbsp;&nbsp;Flank</td><td><code>STT_TakeCover</code></td><td>Moves to cover on the target's side (<code>EQS_FlankCover</code>), if the director approved</td><td>Arrives or fails</td></tr>
+    <tr><td>&nbsp;&nbsp;Advance</td><td><code>STT_TakeCover</code></td><td>Moves to closer cover (<code>EQS_AdvanceCover</code>)</td><td>Arrives or fails</td></tr>
+    <tr><td>&nbsp;&nbsp;InCover</td><td><code>STT_CoverPose</code></td><td>Parent of the three in-cover states. Holds the crouch or stand pose.</td><td>Cover compromised or told to leave</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Reload</td><td><code>STT_Reload</code></td><td>Reloads while hidden</td><td>Reload finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;PeekAndShoot</td><td><code>STT_PeekAndFire</code></td><td>With a token: leans out, aims, fires a burst, returns</td><td>Burst finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;&nbsp;&nbsp;Hunker</td><td><code>STT_Hunker</code></td><td>Stays down: no token, or suppressed.</td><td>Timer finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;OpenFire</td><td><code>STT_OpenFire</code></td><td>No cover available, or standing ground: picks a firing spot (<code>EQS_OpenFirePosition</code>) and shoots from the open. An enemy standing ground with a line of sight stays where it is.</td><td>Burst finishes</td></tr>
+    <tr><td>&nbsp;&nbsp;Chase (melee)</td><td><code>STT_MeleeChase</code></td><td>Sprints at the target until it is within <code>ReachFraction</code> of the weapon's <code>Range</code>. Gives up and starts again after <code>ChaseTimeout</code> (6 s).</td><td>In reach → Attack</td></tr>
+    <tr><td>&nbsp;&nbsp;Attack (melee)</td><td><code>STT_MeleeAttack</code></td><td>Stops, takes a token from the director, swings after <code>WindUpTime</code> (0.25 s), then recovers for <code>RecoverTime</code> (1.1 s). Without a token it waits <code>TokenWaitTime</code> (1.5 s).</td><td>Finishes → Chase</td></tr>
+    <tr><td>&nbsp;&nbsp;HeavyPush (heavy)</td><td><code>STT_HeavyPush</code></td><td>Walks at the target with the weapon raised, firing whenever it holds a token. Stops at <code>StopRange</code> (500 cm) and starts walking again past <code>ResumeRange</code> (700 cm).</td><td>After <code>PushTime</code> (4 s) → re-evaluate</td></tr>
+    <tr><td>&nbsp;&nbsp;Snipe (sniper)</td><td><code>STT_Snipe</code></td><td>Target closer than <code>MinRange</code> (900 cm): sprints to a point <code>RetreatDistance</code> (800 cm) away that puts it further from the target, for <code>RetreatTime</code> (2 s); with no such point it stays and shoots. Otherwise stands, aims for <code>AimTime</code> (1.6 s), fires one shot that hits with <code>HitChance</code> (0.75), and recovers for <code>RecoverTime</code> (1.2 s).</td><td>Shot or retreat finishes → re-evaluate</td></tr>
+    <tr><td>&nbsp;&nbsp;Reload (heavy, sniper)</td><td><code>STT_Reload</code></td><td>Reloads where it stands when the magazine is empty</td><td>Reload finishes</td></tr>
+    <tr><td><span class="st">Search</span></td><td><code>STT_Search</code></td><td>Target lost: goes to the last known location, then every 4 s moves to a new point, alternating cover slots within <code>SearchSlotRadius</code> and points from <code>EQS_SearchPoints</code>. The director gives each point to one enemy only. Lasts <code>SearchTime</code> (25 s).</td><td>Target seen → Combat. Search ends → ReturnToPost, Cautious.</td></tr>
+    <tr><td><span class="st">Ambush</span></td><td><code>STT_Ambush</code></td><td><a href="enemy-ai-squad.html#ambush">Waits in cover</a> while <code>IsAmbushing</code> is true: walks to the nearest free cover slot within <code>SlotRadius</code> (1500 cm) that hides it from the expected direction, takes the cover pose and faces that way. With no such slot it crouches where it is.</td><td>Gains a target → Combat. Released by the director → re-evaluate.</td></tr>
+    <tr><td><span class="st">InvestigateBody</span></td><td><code>STT_InvestigateBody</code></td><td>Has seen a dead squad mate: says "Man down!", runs to the body, crouches over it for 2 s, then raises the alarm</td><td>Alarm raised → BodySweep. Gains a target → Combat.</td></tr>
+    <tr><td><span class="st">BodySweep</span></td><td><code>STT_Search</code></td><td>After a body is found: walks between hiding places around the body for <code>SearchTime</code>. It takes cover slots and points from <code>EQS_HidingSpots</code> in turn, and squad mates share the points out.</td><td>Gains a target → Combat. Time runs out → ReturnToPost, Cautious.</td></tr>
+    <tr><td><span class="st">Investigate</span></td><td><code>STT_Investigate</code></td><td>Goes to a noise, or to where a hostile was seen once awareness passes the investigate level, weapon raised. Runs for a gunshot or a squad call-out, walks otherwise. On arrival it turns to face three points around the spot, 1.5 s each (<code>EQS_InvestigatePoints</code>).</td><td>Awareness fills → Combat. Look-around done, or 20 s passed → ReturnToPost.</td></tr>
+    <tr><td><span class="st">CheckOnAlly</span></td><td><code>STT_CheckOnAlly</code></td><td><b>Off by default.</b> Sent by the director's radio check: walks to where a missing squad mate died</td><td>Sees the body → InvestigateBody. Arrives and finds nothing, or cannot get there → ReturnToPost, Cautious.</td></tr>
+    <tr><td><span class="st">Suspicious</span></td><td><code>STT_Suspicious</code></td><td>Stops, turns to where it glimpsed or heard something, half-raises its weapon and stares</td><td>Awareness reaches the investigate level, or a loud step was heard 1.2 s ago → Investigate. Awareness at 0 for 2 s (and 3 s after a noise) → ReturnToPost.</td></tr>
+    <tr><td><span class="st">ReturnToPost</span></td><td><code>STT_ReturnToPost</code></td><td>Walks back to the nearest patrol point, or to where it was placed and turns to its original facing</td><td>Arrives → Patrol or Idle. Interrupted by anything above it.</td></tr>
+    <tr><td><span class="st">Patrol</span></td><td><code>STT_Patrol</code></td><td>Walks its patrol path</td><td>Combat, a noise, a call-out, or becoming suspicious</td></tr>
+    <tr><td><span class="st">Idle</span></td><td><code>STT_Idle</code></td><td>Stands at its post</td><td>Same as Patrol, and when a patrol path is assigned</td></tr>
+  </table></div>
+  <h3>Add a state</h3>
+  <ol>
+    <li>Duplicate the closest <code>STT_*</code> task in <code>Blueprints/AI/Tasks</code> and change what it does. Tasks get the enemy as <code>Actor</code> and find the brain with Get Component By Class.</li>
+    <li>If the state needs a new trigger, add a boolean to <code>AC_EnemyBrain</code> and set it where the fact becomes true.</li>
+    <li>In <code>ST_Enemy</code> (or in a combat tree for a fighting state), add the state at the right priority, add the task, and add an enter condition or transition using <code>STC_BrainFlag</code> with your flag's name.</li>
+    <li>Add a transition out (usually <i>On State Completed → Root</i> or to its parent) so the tree re-evaluates.</li>
+    <li>Compile the state tree and save.</li>
+  </ol>
+<h3 id="combat-trees">Combat trees</h3>
+  <p>Everything outside combat (patrol, suspicion, investigating, searching, bodies, hit reactions, death) is in <code>ST_Enemy</code> and is the same for every enemy. The Combat state in <code>ST_Enemy</code> carries the gameplay tag <code>AI.Combat</code> and runs a separate tree. Which tree is set per enemy Blueprint: <code>CombatTree</code> in Class Defaults. The tree each enemy uses is listed under <a href="characters-new-unit.html#enemy-types">Enemy types</a>. The states from Retreat to OpenFire in the table above are in <code>ST_Combat_Shooter</code>; Chase and Attack are in <code>ST_Combat_Melee</code>; HeavyPush is in <code>ST_Combat_Heavy</code> and Snipe in <code>ST_Combat_Sniper</code>.</p>
+  <p>To give an enemy a new way of fighting:</p>
+  <ol>
+    <li>Duplicate <code>ST_Combat_Melee</code> and rename it.</li>
+    <li>Keep the top state with <code>STT_CombatFocus</code>, and replace Chase and Attack with your own states and tasks.</li>
+    <li>On the enemy Blueprint, set <code>CombatTree</code> to the new tree.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+</body>
+</html>
